@@ -15,7 +15,8 @@ const SSO_OPENID = process.env.KOHCAMP_SSO_OPENID
 const REFRESH_TOKEN = process.env.KOHCAMP_REFRESH_TOKEN
 const ROLE_ID = process.env.KOHCAMP_ROLE_ID
 
-const DELAY_MS = Number(process.env.HERO_POWER_DELAY_MS) || 600
+const DELAY_MS = Number(process.env.HERO_POWER_DELAY_MS) || 1200
+const AREA_COOLDOWN_MS = Number(process.env.HERO_POWER_AREA_COOLDOWN_MS) || 15000
 const HERO_LIMIT = Number(process.env.HERO_POWER_LIMIT) || 0
 const TARGET_AREAS = (process.env.HERO_POWER_AREAS || DEFAULT_AREAS.join(','))
   .split(',')
@@ -71,21 +72,26 @@ const refreshSsoToken = async () => {
   const ssoToken =
     body.session?.ssoToken || body.data?.session?.ssoToken || ''
   if (!ssoToken) {
-    throw new Error(
+    const err = new Error(
       `刷新 ssoToken 失败(可能是 KOHCAMP_REFRESH_TOKEN 已失效,请重新登录 yingdi.qq.com 更新): returnCode=${body.returnCode}, returnMsg=${body.returnMsg || ''}`,
     )
+    err.isAuthOrBizError = true
+    throw err
   }
   return ssoToken
 }
 
 let currentSsoToken = ''
 
-// 调用王者营地荣耀榜接口:网络异常自动重试一次;若登录态过期自动刷新一次 ssoToken 后重试
+const RATE_LIMIT_BACKOFF_MS = [10000, 25000, 60000]
+
+// 调用王者营地荣耀榜接口:网络异常重试一次;遇 -30107 限流自动退避冷却重试;遇 -30003 自动刷新 ssoToken
 const fetchRankList = async (
   areaId,
   heroId,
   attempt = 1,
   refreshed = false,
+  rateLimitRetry = 0,
 ) => {
   try {
     const res = await axios.post(
@@ -107,7 +113,19 @@ const fetchRankList = async (
     if (String(body.returnCode) === '-30003' && !refreshed) {
       console.log('检测到 ssoToken 失效,尝试自动刷新...')
       currentSsoToken = await refreshSsoToken()
-      return fetchRankList(areaId, heroId, attempt, true)
+      return fetchRankList(areaId, heroId, attempt, true, rateLimitRetry)
+    }
+
+    if (
+      String(body.returnCode) === '-30107' &&
+      rateLimitRetry < RATE_LIMIT_BACKOFF_MS.length
+    ) {
+      const waitMs = RATE_LIMIT_BACKOFF_MS[rateLimitRetry]
+      console.warn(
+        `⏳ [area=${areaId}] hero=${heroId} 触发营地限流(-30107),冷却 ${waitMs / 1000}s 后重试(${rateLimitRetry + 1}/${RATE_LIMIT_BACKOFF_MS.length})...`,
+      )
+      await sleep(waitMs)
+      return fetchRankList(areaId, heroId, attempt, refreshed, rateLimitRetry + 1)
     }
 
     if (body.result !== 0 || body.returnCode !== 0) {
@@ -121,8 +139,14 @@ const fetchRankList = async (
     return body.data || { list: [] }
   } catch (error) {
     if (!error.isAuthOrBizError && attempt < 2) {
-      await sleep(1200)
-      return fetchRankList(areaId, heroId, attempt + 1, refreshed)
+      await sleep(1500)
+      return fetchRankList(
+        areaId,
+        heroId,
+        attempt + 1,
+        refreshed,
+        rateLimitRetry,
+      )
     }
     throw error
   }
@@ -198,8 +222,8 @@ async function main() {
         }
       }
 
-      // 基础延迟 + 0~200ms 抖动,降低触发风控概率
-      await sleep(DELAY_MS + Math.floor(Math.random() * 200))
+      // 基础延迟 + 0~400ms 抖动,降低触发风控概率
+      await sleep(DELAY_MS + Math.floor(Math.random() * 400))
     }
 
     const validCount = records.filter((item) => item.top1_score > 0).length
@@ -220,6 +244,12 @@ async function main() {
       update_time: latestUpdateTime || String(Math.floor(Date.now() / 1000)),
       data: records,
     })
+
+    // 切换下一个大区前主动冷却,避免连续高频触发 -30107 限流
+    if (areaId !== TARGET_AREAS[TARGET_AREAS.length - 1]) {
+      console.log(`大区 ${areaId} 完成,冷却 ${AREA_COOLDOWN_MS / 1000}s 后继续下一大区...`)
+      await sleep(AREA_COOLDOWN_MS)
+    }
   }
 }
 
