@@ -23,7 +23,7 @@
 ## 数据更新
 
 - 基础数据抓取:`scripts/fetch-data.js`(可本地 `node scripts/fetch-data.js` 手动跑一次),由 `.github/workflows/update-data.yml` 每天自动抓取。
-- 国服战力抓取:`scripts/fetch-hero-power.js`,由 `.github/workflows/update-hero-power.yml` 每天自动抓取(与基础数据任务分离,脚本启动时自动通过 `refreshToken` 刷新 `ssoToken`)。
+- 国服战力抓取:`scripts/fetch-hero-power.js`,由 `.github/workflows/update-hero-power.yml` 每天分 4 个时段错峰抓取(每次抓取 1 个大区 140 位英雄,间隔 1 小时避开营地 ~200 次窗口配额限流;脚本启动时自动通过 `refreshToken` 刷新 `ssoToken`)。
   - 需在仓库 Settings → Secrets and variables → Actions 中配置 3 个 Secrets:`KOHCAMP_SSO_OPENID`、`KOHCAMP_REFRESH_TOKEN`、`KOHCAMP_ROLE_ID`。
   - 获取方式:浏览器登录王者营地网页版(`https://yingdi.qq.com/#/index`),按 F12 在 Console 运行:
     ```js

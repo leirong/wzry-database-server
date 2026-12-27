@@ -2,14 +2,17 @@ name: Update Hero Power
 
 on:
   schedule:
-    # 每天一次(UTC 22:37 ≈ 北京时间 06:37),错开 update-data.yml(22:17)
-    - cron: '37 22 * * *'
+    # 营地单窗口配额约 ~200 次(单大区 140 位英雄),四个大区错峰 1 小时分别同步以避开 -30107 限流
+    - cron: '7 21 * * *' # 北京时间 05:07 → areaId=1 (QQ 安卓)
+    - cron: '7 22 * * *' # 北京时间 06:07 → areaId=2 (QQ iOS)
+    - cron: '7 23 * * *' # 北京时间 07:07 → areaId=3 (微信 安卓)
+    - cron: '7 0 * * *'  # 北京时间 08:07 → areaId=4 (微信 iOS)
   workflow_dispatch:
     inputs:
       areas:
-        description: '要同步的大区编号(逗号分隔,1=QQ安卓 2=QQ iOS 3=微信安卓 4=微信 iOS)'
+        description: '要同步的大区编号(建议单次填 1 个区避免触发营地 ~200 次配额限流: 1=QQ安卓 2=QQ iOS 3=微信安卓 4=微信 iOS)'
         required: false
-        default: '1,2,3,4'
+        default: '1'
 
 permissions:
   contents: write
@@ -30,15 +33,40 @@ jobs:
       - name: Install dependencies
         run: yarn install --frozen-lockfile
 
+      - name: Resolve target areas
+        id: resolve
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          INPUT_AREAS: ${{ github.event.inputs.areas }}
+          SCHEDULE_EXPR: ${{ github.event.schedule }}
+        run: |
+          if [ "$EVENT_NAME" = "workflow_dispatch" ]; then
+            AREAS="${INPUT_AREAS:-1}"
+          else
+            case "$SCHEDULE_EXPR" in
+              '7 21 * * *') AREAS='1' ;;
+              '7 22 * * *') AREAS='2' ;;
+              '7 23 * * *') AREAS='3' ;;
+              '7 0 * * *')  AREAS='4' ;;
+              *)            AREAS='1' ;;
+            esac
+          fi
+          echo "areas=${AREAS}" >> "$GITHUB_OUTPUT"
+          echo "本次同步大区: ${AREAS}"
+
       - name: Fetch hero power ranklist
+        id: fetch
         env:
           KOHCAMP_SSO_OPENID: ${{ secrets.KOHCAMP_SSO_OPENID }}
           KOHCAMP_REFRESH_TOKEN: ${{ secrets.KOHCAMP_REFRESH_TOKEN }}
           KOHCAMP_ROLE_ID: ${{ secrets.KOHCAMP_ROLE_ID }}
-          HERO_POWER_AREAS: ${{ github.event.inputs.areas || '1,2,3,4' }}
+          HERO_POWER_AREAS: ${{ steps.resolve.outputs.areas }}
         run: node scripts/fetch-hero-power.js
 
       - name: Commit updated hero power data
+        if: always()
+        env:
+          TARGET_AREAS: ${{ steps.resolve.outputs.areas }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
@@ -46,6 +74,6 @@ jobs:
           if git diff --staged --quiet; then
             echo "国服战力数据无变化,跳过提交"
           else
-            git commit -m "chore: update hero power [skip ci]"
+            git commit -m "chore: update hero power (area ${TARGET_AREAS}) [skip ci]"
             git push
           fi
