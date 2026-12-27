@@ -2,6 +2,7 @@ const fs = require('fs')
 const path = require('path')
 const axios = require('axios')
 
+const REFRESH_URL = 'https://kohcamp.qq.com/sso/refreshqrlogin'
 const RANKLIST_URL = 'https://kohcamp.qq.com/honor/ranklist'
 const NATIONAL_ADCODE = '156' // 全国榜(含国服最强前十与国服百强)
 const DEFAULT_AREAS = ['1', '2', '3', '4'] // 1=QQ安卓, 2=QQ iOS, 3=微信安卓, 4=微信 iOS
@@ -10,8 +11,8 @@ const DATA_DIR = path.join(__dirname, '..', 'data')
 const HERO_POWER_DIR = path.join(DATA_DIR, 'hero-power')
 const HEROS_FILE = path.join(DATA_DIR, 'heros.json')
 
-const TOKEN = process.env.KOHCAMP_TOKEN
-const USER_ID = process.env.KOHCAMP_USER_ID
+const SSO_OPENID = process.env.KOHCAMP_SSO_OPENID
+const REFRESH_TOKEN = process.env.KOHCAMP_REFRESH_TOKEN
 const ROLE_ID = process.env.KOHCAMP_ROLE_ID
 
 const DELAY_MS = Number(process.env.HERO_POWER_DELAY_MS) || 600
@@ -42,8 +43,50 @@ const normalizePlayer = (item) => ({
   is_hide: Boolean(item.isHide),
 })
 
-// 调用王者营地荣耀榜接口,偶发网络超时自动重试一次;业务码非 0 视为鉴权或风控异常
-const fetchRankList = async (areaId, heroId, attempt = 1) => {
+const buildSsoHeaders = (ssoToken = '') => ({
+  'Content-Type': 'application/json',
+  Accept: '*/*',
+  ssoOpenId: SSO_OPENID,
+  ssoToken,
+  ssoAppId: 'campPc',
+  ssoBusinessId: 'pc',
+  noencrypt: '1',
+})
+
+// 使用网页版 refreshToken 换取最新 ssoToken
+const refreshSsoToken = async () => {
+  const res = await axios.post(
+    REFRESH_URL,
+    {
+      grant_type: 'refresh_token',
+      refresh_token: REFRESH_TOKEN,
+    },
+    {
+      timeout: 20000,
+      headers: buildSsoHeaders(),
+    },
+  )
+
+  const body = res.data || {}
+  const ssoToken =
+    body.session?.ssoToken || body.data?.session?.ssoToken || ''
+  if (!ssoToken) {
+    throw new Error(
+      `刷新 ssoToken 失败(可能是 KOHCAMP_REFRESH_TOKEN 已失效,请重新登录 yingdi.qq.com 更新): returnCode=${body.returnCode}, returnMsg=${body.returnMsg || ''}`,
+    )
+  }
+  return ssoToken
+}
+
+let currentSsoToken = ''
+
+// 调用王者营地荣耀榜接口:网络异常自动重试一次;若登录态过期自动刷新一次 ssoToken 后重试
+const fetchRankList = async (
+  areaId,
+  heroId,
+  attempt = 1,
+  refreshed = false,
+) => {
   try {
     const res = await axios.post(
       RANKLIST_URL,
@@ -56,23 +99,20 @@ const fetchRankList = async (areaId, heroId, attempt = 1) => {
       },
       {
         timeout: 20000,
-        headers: {
-          token: TOKEN,
-          userId: USER_ID,
-          'User-Agent':
-            'Mozilla/5.0 (Linux; Android 14; PLR110 Build/UKQ1.230917.001; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/121.0.6167.178 Mobile Safari/537.36',
-          'Content-Type': 'application/json',
-          Accept: '*/*',
-          Host: 'kohcamp.qq.com',
-          Connection: 'keep-alive',
-        },
+        headers: buildSsoHeaders(currentSsoToken),
       },
     )
 
     const body = res.data || {}
+    if (String(body.returnCode) === '-30003' && !refreshed) {
+      console.log('检测到 ssoToken 失效,尝试自动刷新...')
+      currentSsoToken = await refreshSsoToken()
+      return fetchRankList(areaId, heroId, attempt, true)
+    }
+
     if (body.result !== 0 || body.returnCode !== 0) {
       const err = new Error(
-        `营地接口返回异常(可能是 Token 已失效): result=${body.result}, returnCode=${body.returnCode}, returnMsg=${body.returnMsg || ''}`,
+        `营地接口返回异常: result=${body.result}, returnCode=${body.returnCode}, returnMsg=${body.returnMsg || ''}`,
       )
       err.isAuthOrBizError = true
       throw err
@@ -82,16 +122,16 @@ const fetchRankList = async (areaId, heroId, attempt = 1) => {
   } catch (error) {
     if (!error.isAuthOrBizError && attempt < 2) {
       await sleep(1200)
-      return fetchRankList(areaId, heroId, attempt + 1)
+      return fetchRankList(areaId, heroId, attempt + 1, refreshed)
     }
     throw error
   }
 }
 
 async function main() {
-  if (!TOKEN || !USER_ID || !ROLE_ID) {
+  if (!SSO_OPENID || !REFRESH_TOKEN || !ROLE_ID) {
     throw new Error(
-      '缺少必需环境变量: KOHCAMP_TOKEN / KOHCAMP_USER_ID / KOHCAMP_ROLE_ID',
+      '缺少必需环境变量: KOHCAMP_SSO_OPENID / KOHCAMP_REFRESH_TOKEN / KOHCAMP_ROLE_ID',
     )
   }
   if (!TARGET_AREAS.length) {
@@ -105,6 +145,10 @@ async function main() {
   if (!allHeros.length) {
     throw new Error('data/heros.json 为空,请先运行 scripts/fetch-data.js')
   }
+
+  console.log('正在通过 refreshToken 获取最新 ssoToken...')
+  currentSsoToken = await refreshSsoToken()
+  console.log('✓ ssoToken 获取成功')
 
   const heros = HERO_LIMIT > 0 ? allHeros.slice(0, HERO_LIMIT) : allHeros
   fs.mkdirSync(HERO_POWER_DIR, { recursive: true })
@@ -146,7 +190,7 @@ async function main() {
         console.warn(
           `✗ [area=${areaId}] ${hero.cname}(${hero.ename}) 抓取失败: ${error.message}`,
         )
-        // 连续 3 次失败直接中断,避免 Token 失效时刷完整个列表且绝不覆盖旧文件
+        // 连续 3 次失败直接中断,避免无效刷请求且绝不覆盖旧文件
         if (consecutiveFail >= 3) {
           throw new Error(
             `大区 ${areaId} 连续失败 ${consecutiveFail} 次,终止任务(保留已有静态数据): ${error.message}`,

@@ -23,11 +23,23 @@
 ## 数据更新
 
 - 基础数据抓取:`scripts/fetch-data.js`(可本地 `node scripts/fetch-data.js` 手动跑一次),由 `.github/workflows/update-data.yml` 每天自动抓取。
-- 国服战力抓取:`scripts/fetch-hero-power.js`,由 `.github/workflows/update-hero-power.yml` 每天自动抓取(与基础数据任务分离,避免 Token 过期影响其他数据更新)。
-  - 需在仓库 Settings → Secrets and variables → Actions 中配置 3 个 Secrets:`KOHCAMP_TOKEN`、`KOHCAMP_USER_ID`、`KOHCAMP_ROLE_ID`(从王者营地 App 抓包获取)。
-  - 本地验证 Token 可用性(仅拉取 1 个区前 3 位英雄):
+- 国服战力抓取:`scripts/fetch-hero-power.js`,由 `.github/workflows/update-hero-power.yml` 每天自动抓取(与基础数据任务分离,脚本启动时自动通过 `refreshToken` 刷新 `ssoToken`)。
+  - 需在仓库 Settings → Secrets and variables → Actions 中配置 3 个 Secrets:`KOHCAMP_SSO_OPENID`、`KOHCAMP_REFRESH_TOKEN`、`KOHCAMP_ROLE_ID`。
+  - 获取方式:浏览器登录王者营地网页版(`https://yingdi.qq.com/#/index`),按 F12 在 Console 运行:
+    ```js
+    (() => {
+      const l = JSON.parse(localStorage.loginInfo || '{}')
+      const u = JSON.parse(localStorage.userInfo || '{}')
+      console.log({
+        KOHCAMP_SSO_OPENID: l?.session?.ssoOpenId,
+        KOHCAMP_REFRESH_TOKEN: l?.refreshToken,
+        KOHCAMP_ROLE_ID: String(u?.roleCard?.roleId || u?.profile?.roleId || ''),
+      })
+    })()
+    ```
+  - 本地验证可用性(仅拉取 1 个区前 3 位英雄):
     ```bash
-    KOHCAMP_TOKEN=xxx KOHCAMP_USER_ID=xxx KOHCAMP_ROLE_ID=xxx HERO_POWER_AREAS=1 HERO_POWER_LIMIT=3 node scripts/fetch-hero-power.js
+    KOHCAMP_SSO_OPENID=xxx KOHCAMP_REFRESH_TOKEN=xxx KOHCAMP_ROLE_ID=xxx HERO_POWER_AREAS=1 HERO_POWER_LIMIT=3 node scripts/fetch-hero-power.js
     ```
 
 ## 启用 GitHub Pages

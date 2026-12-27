@@ -32,8 +32,8 @@ jobs:
 
       - name: Fetch hero power ranklist
         env:
-          KOHCAMP_TOKEN: ${{ secrets.KOHCAMP_TOKEN }}
-          KOHCAMP_USER_ID: ${{ secrets.KOHCAMP_USER_ID }}
+          KOHCAMP_SSO_OPENID: ${{ secrets.KOHCAMP_SSO_OPENID }}
+          KOHCAMP_REFRESH_TOKEN: ${{ secrets.KOHCAMP_REFRESH_TOKEN }}
           KOHCAMP_ROLE_ID: ${{ secrets.KOHCAMP_ROLE_ID }}
           HERO_POWER_AREAS: ${{ github.event.inputs.areas || '1,2,3,4' }}
         run: node scripts/fetch-hero-power.js
