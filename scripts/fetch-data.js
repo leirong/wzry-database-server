@@ -6,6 +6,7 @@ const axios = require('axios')
 const API = {
   heros: 'https://pvp.qq.com/web201605/js/herolist.json',
   items: 'https://pvp.qq.com/web201605/js/item.json',
+  bjtwItems: 'https://pvp.qq.com/zlkdatasys/data_zlk_bjtwitem.json',
   summoners: 'https://pvp.qq.com/web201605/js/summoner.json',
   leagues: 'https://prod.comp.smoba.qq.com/leaguesite/leagues/open',
   heroData: (leagueId) =>
@@ -39,10 +40,11 @@ const fetchSimple = async (name, url, transform = (d) => d) => {
 async function main() {
   fs.mkdirSync(HERO_DATA_DIR, { recursive: true })
 
-  // 1. 并行抓取 heros / items / summoners
+  // 1. 并行抓取 heros / items / bjtw-items / summoners
   await Promise.all([
     fetchSimple('heros', API.heros),
     fetchSimple('items', API.items),
+    fetchSimple('bjtw-items', API.bjtwItems, (raw) => raw?.bjtwzbsy_ba || []),
     fetchSimple('summoners', API.summoners),
   ])
 

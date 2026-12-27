@@ -47,6 +47,18 @@ app.get('/items', async (_request, response) => {
   }
 })
 
+app.get('/bjtw-items', async (_request, response) => {
+  try {
+    const res = await axios.get('https://pvp.qq.com/zlkdatasys/data_zlk_bjtwitem.json')
+    response.json({
+      code: 0,
+      data: res.data?.bjtwzbsy_ba || [],
+    })
+  } catch (error) {
+    handleRequestError(response, 500, '边境突围局内道具查询失败')
+  }
+})
+
 app.get('/summoners', async (_request, response) => {
   try {
     const res = await axios.get('https://pvp.qq.com/web201605/js/summoner.json')

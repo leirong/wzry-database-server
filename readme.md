@@ -12,6 +12,7 @@
 
 - [查询英雄](https://leirong.github.io/wzry-database-server/data/heros.json)
 - [查询局内道具](https://leirong.github.io/wzry-database-server/data/items.json)
+- [查询边境突围局内道具](https://leirong.github.io/wzry-database-server/data/bjtw-items.json)
 - [查询召唤师技能](https://leirong.github.io/wzry-database-server/data/summoners.json)
 - [查询赛季列表](https://leirong.github.io/wzry-database-server/data/leagues.json)
 - 查询英雄数据排行:`https://leirong.github.io/wzry-database-server/data/hero-data/{league_id}.json`(如 [20240001](https://leirong.github.io/wzry-database-server/data/hero-data/20240001.json))

@@ -1,0 +1,256 @@
+{
+  "code": 0,
+  "data": [
+    {
+      "itemnamezwm_cd": "砂之破军",
+      "itemidzbid_4a": "2000",
+      "itemtypezbfl_30": "1",
+      "itemlvzbdj_96": "4级",
+      "des1zbsx_a6": "+250攻击",
+      "des2fszx_cc": "唯一被动:【破军】:目标生命低于50%时伤害提高30%"
+    },
+    {
+      "zbid_7c": "",
+      "itemnamezwm_cd": "贤者之书",
+      "itemidzbid_4a": "2001",
+      "itemtypezbfl_30": "1",
+      "itemlvzbdj_96": "4级",
+      "des1zbsx_a6": "+400法攻<br>+600最大生命",
+      "des2fszx_cc": "唯一被动:【刻印】：增加1400点最大生命值"
+    },
+    {
+      "zbid_7c": "",
+      "itemnamezwm_cd": "砂之破晓",
+      "itemidzbid_4a": "2003",
+      "itemtypezbfl_30": "1",
+      "itemlvzbdj_96": "4级",
+      "des1zbsx_a6": "+100攻击<br>+35%攻速<br>+15%暴击",
+      "des2fszx_cc": "唯一被动:【破甲】: +22.5%物理穿透（远程英雄使用时效果翻倍）"
+    },
+    {
+      "zbid_7c": "",
+      "itemnamezwm_cd": "隐匿胄甲",
+      "itemidzbid_4a": "2006",
+      "itemtypezbfl_30": "1",
+      "itemlvzbdj_96": "4级",
+      "des1zbsx_a6": "+400法抗<br>+1500生命",
+      "des2fszx_cc": "唯一被动:【隐匿】：脱战后靠墙会伪装自己进入隐身"
+    },
+    {
+      "zbid_7c": "",
+      "itemnamezwm_cd": "砂之守卫",
+      "itemidzbid_4a": "2007",
+      "itemtypezbfl_30": "1",
+      "itemlvzbdj_96": "4级",
+      "des1zbsx_a6": "+300护甲<br>+1000生命",
+      "des2fszx_cc": "唯一被动:【砂之护盾】，脱战后5秒会获得一个可以抵挡伤害的护盾"
+    },
+    {
+      "zbid_7c": "",
+      "itemnamezwm_cd": "恢复药剂",
+      "itemidzbid_4a": "2008",
+      "itemtypezbfl_30": "1",
+      "itemlvzbdj_96": "2级",
+      "des1zbsx_a6": "吟唱8秒后，每2秒为英雄回复4%最大生命值，持续30秒",
+      "des2fszx_cc": ""
+    },
+    {
+      "zbid_7c": "",
+      "itemnamezwm_cd": "小药瓶",
+      "itemidzbid_4a": "2009",
+      "itemtypezbfl_30": "1",
+      "itemlvzbdj_96": "2级",
+      "des1zbsx_a6": "吟唱5秒后为英雄回复36%最大生命值",
+      "des2fszx_cc": ""
+    },
+    {
+      "zbid_7c": "",
+      "itemnamezwm_cd": "大药箱",
+      "itemidzbid_4a": "2010",
+      "itemtypezbfl_30": "1",
+      "itemlvzbdj_96": "2级",
+      "des1zbsx_a6": "吟唱8秒后为英雄回复60%最大生命值",
+      "des2fszx_cc": ""
+    },
+    {
+      "zbid_7c": "",
+      "itemnamezwm_cd": "砂之重装",
+      "itemidzbid_4a": "2011",
+      "itemtypezbfl_30": "1",
+      "itemlvzbdj_96": "4级",
+      "des1zbsx_a6": "+3000生命",
+      "des2fszx_cc": "唯一被动:【复苏】，脱离战斗后每秒回复3%最大生命值"
+    },
+    {
+      "zbid_7c": "",
+      "itemnamezwm_cd": "奥术法杖",
+      "itemidzbid_4a": "2012",
+      "itemtypezbfl_30": "1",
+      "itemlvzbdj_96": "4级",
+      "des1zbsx_a6": "+200法术强度",
+      "des2fszx_cc": "唯一被动:【奥术】，技能命中会造成20%基于上次技能伤害数值的伤害"
+    },
+    {
+      "zbid_7c": "",
+      "itemnamezwm_cd": "碎骨之锤",
+      "itemidzbid_4a": "2014",
+      "itemtypezbfl_30": "1",
+      "itemlvzbdj_96": "4级",
+      "des1zbsx_a6": "+100攻击<br>+30%攻击速度",
+      "des2fszx_cc": "唯一被动:【碎骨】，普攻有25%概率（远程减半）对目标造成0.5秒眩晕"
+    },
+    {
+      "zbid_7c": "",
+      "itemnamezwm_cd": "砂之监视",
+      "itemidzbid_4a": "2016",
+      "itemtypezbfl_30": "2",
+      "itemlvzbdj_96": "2级",
+      "des1zbsx_a6": "【砂之监视者】",
+      "des2fszx_cc": "放置一个隐形侦查守卫，守卫可以帮助你获得这个区域的视野，持续60秒"
+    },
+    {
+      "itemnamezwm_cd": "狩猎陷阱",
+      "itemidzbid_4a": "2017",
+      "itemtypezbfl_30": "2",
+      "itemlvzbdj_96": "2级",
+      "des1zbsx_a6": "【狩猎陷阱】",
+      "des2fszx_cc": " 布置最多2个陷阱，10秒后生效，敌人踩中后会被减速，一定时间后造成2秒眩晕"
+    },
+    {
+      "itemnamezwm_cd": "视野药剂",
+      "itemidzbid_4a": "2018",
+      "itemtypezbfl_30": "2",
+      "itemlvzbdj_96": "2级",
+      "des1zbsx_a6": "【视野药剂】",
+      "des2fszx_cc": "使用药剂可以增加自己1倍视野，持续30秒"
+    },
+    {
+      "itemnamezwm_cd": "安琪拉：混沌火种",
+      "itemidzbid_4a": "2020",
+      "itemtypezbfl_30": "3",
+      "itemlvzbdj_96": "2级",
+      "des1zbsx_a6": "获取安琪拉遗落在边境的魔法书。可以释放来自安琪拉的1级技能【混沌火种】",
+      "des2fszx_cc": ""
+    },
+    {
+      "itemnamezwm_cd": "鬼谷子：万物有灵",
+      "itemidzbid_4a": "2021",
+      "itemtypezbfl_30": "3",
+      "itemlvzbdj_96": "3级",
+      "des1zbsx_a6": "获取鬼谷子遗落在边境的法杖。可以释放来自鬼谷子的2级技能【万物有灵】",
+      "des2fszx_cc": ""
+    },
+    {
+      "itemnamezwm_cd": "孙膑：时光流逝",
+      "itemidzbid_4a": "2022",
+      "itemtypezbfl_30": "3",
+      "itemlvzbdj_96": "3级",
+      "des1zbsx_a6": "获取孙膑遗落在边境的时空之力。可以释放来自孙膑的2级技能【时光流逝】",
+      "des2fszx_cc": ""
+    },
+    {
+      "itemnamezwm_cd": "钟馗：湮灭之锁",
+      "itemidzbid_4a": "2023",
+      "itemtypezbfl_30": "3",
+      "itemlvzbdj_96": "3级",
+      "des1zbsx_a6": "获取钟馗遗落在边境的锁钩。可以 释放来自钟馗的2级技能【湮灭之锁】",
+      "des2fszx_cc": ""
+    },
+    {
+      "itemnamezwm_cd": "弈星：天元",
+      "itemidzbid_4a": "2024",
+      "itemtypezbfl_30": "3",
+      "itemlvzbdj_96": "4级",
+      "des1zbsx_a6": "获取弈星遗落在边境的天元之力。可以释放来自弈星的3级技能【天元】",
+      "des2fszx_cc": ""
+    },
+    {
+      "itemnamezwm_cd": "夏侯惇：龙卷闪",
+      "itemidzbid_4a": "2025",
+      "itemtypezbfl_30": "3",
+      "itemlvzbdj_96": "2级",
+      "des1zbsx_a6": "获取夏侯惇遗落在边境的黄沙之息。可以释放来自夏侯惇的1级技能【龙卷闪】",
+      "des2fszx_cc": ""
+    },
+    {
+      "itemnamezwm_cd": "芈月：暗影之月",
+      "itemidzbid_4a": "2026",
+      "itemtypezbfl_30": "3",
+      "itemlvzbdj_96": "3级",
+      "des1zbsx_a6": "获取芈月遗落在边境的暗影之力。可以释放来自芈月的2级技能【暗影之月】",
+      "des2fszx_cc": ""
+    },
+    {
+      "itemnamezwm_cd": "庄周：天人合一",
+      "itemidzbid_4a": "2027",
+      "itemtypezbfl_30": "3",
+      "itemlvzbdj_96": "3级",
+      "des1zbsx_a6": "获取庄周遗落在边境的幻化之力。可以释放来自庄周的2级技能【天人合一】",
+      "des2fszx_cc": ""
+    },
+    {
+      "itemnamezwm_cd": "阿轲：幻舞",
+      "itemidzbid_4a": "2028",
+      "itemtypezbfl_30": "3",
+      "itemlvzbdj_96": "3级",
+      "des1zbsx_a6": "习得阿轲的隐匿之术。可以释放来自阿轲的2级技能【幻舞】",
+      "des2fszx_cc": ""
+    },
+    {
+      "itemnamezwm_cd": "程咬金：正义潜能",
+      "itemidzbid_4a": "2029",
+      "itemtypezbfl_30": "3",
+      "itemlvzbdj_96": "4级",
+      "des1zbsx_a6": "获取程咬金遗落在边境的正义之斧。可以释放来自程咬金的3级技能【正义潜能】",
+      "des2fszx_cc": ""
+    },
+    {
+      "itemnamezwm_cd": "张良：言灵·命数",
+      "itemidzbid_4a": "2031",
+      "itemtypezbfl_30": "3",
+      "itemlvzbdj_96": "3级",
+      "des1zbsx_a6": "获取张良遗落在边境的魔法书。可以释放来自张良的2级技能【言灵·命数】",
+      "des2fszx_cc": ""
+    },
+    {
+      "itemnamezwm_cd": "守约：狂风之息",
+      "itemidzbid_4a": "2032",
+      "itemtypezbfl_30": "3",
+      "itemlvzbdj_96": "3级",
+      "des1zbsx_a6": "获取百里守约遗落在边境的狙击枪。可以释放来自百里守约的2级技能【狂风之息】",
+      "des2fszx_cc": ""
+    },
+    {
+      "itemnamezwm_cd": "墨子：机关重炮",
+      "itemidzbid_4a": "2033",
+      "itemtypezbfl_30": "3",
+      "itemlvzbdj_96": "3",
+      "des1zbsx_a6": "获取墨子遗落在边境的机关重炮。可以释放来自墨子的2级技能【机关重炮】",
+      "des2fszx_cc": ""
+    },
+    {
+      "itemnamezwm_cd": "妲己：女王崇拜",
+      "itemidzbid_4a": "2034",
+      "itemtypezbfl_30": "3",
+      "itemlvzbdj_96": "4级",
+      "des1zbsx_a6": "获取妲己遗落在边境的狐妖之力。可以释放来自妲己的3级技能【女王崇拜】",
+      "des2fszx_cc": ""
+    },
+    {
+      "itemnamezwm_cd": "芈月：痛苦冲击",
+      "itemidzbid_4a": "2035",
+      "itemtypezbfl_30": "3",
+      "itemlvzbdj_96": "3级",
+      "des1zbsx_a6": "获取芈月遗落在边境的暗影之力。可以释放来自芈月的2级技能【痛苦冲击】",
+      "des2fszx_cc": ""
+    },
+    {
+      "itemnamezwm_cd": "女娲：指令迁跃",
+      "itemidzbid_4a": "2036",
+      "itemtypezbfl_30": "3",
+      "itemlvzbdj_96": "3级",
+      "des1zbsx_a6": "获取女娲遗落在边境的创世之力。可以释放来自女娲的2级技能【指令：迁跃】",
+      "des2fszx_cc": ""
+    }
+  ]
+}
