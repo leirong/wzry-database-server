@@ -1,3 +1,5 @@
+const fs = require('fs')
+const path = require('path')
 const express = require('express')
 const axios = require('axios')
 const cors = require('cors')
@@ -95,6 +97,27 @@ app.get('/hero-data', async (_request, response) => {
     })
   } catch (error) {
     handleRequestError(response, 500, '英雄数据查询失败')
+  }
+})
+
+app.get('/hero-power', async (_request, response) => {
+  const areaId = String(_request.query.area_id || '1')
+  if (!['1', '2', '3', '4'].includes(areaId)) {
+    return handleRequestError(response, 400, '无效的 area_id,可选值: 1/2/3/4')
+  }
+  const filePath = path.join(__dirname, 'data', 'hero-power', `${areaId}.json`)
+  try {
+    const raw = await fs.promises.readFile(filePath, 'utf8')
+    response.json(JSON.parse(raw))
+  } catch (error) {
+    if (error.code === 'ENOENT') {
+      return handleRequestError(
+        response,
+        404,
+        '国服战力数据尚未生成,请先运行 node scripts/fetch-hero-power.js',
+      )
+    }
+    handleRequestError(response, 500, '国服战力数据读取失败')
   }
 })
 

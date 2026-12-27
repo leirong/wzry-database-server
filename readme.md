@@ -16,13 +16,19 @@
 - [查询召唤师技能](https://leirong.github.io/wzry-database-server/data/summoners.json)
 - [查询赛季列表](https://leirong.github.io/wzry-database-server/data/leagues.json)
 - 查询英雄数据排行:`https://leirong.github.io/wzry-database-server/data/hero-data/{league_id}.json`(如 [20240001](https://leirong.github.io/wzry-database-server/data/hero-data/20240001.json))
+- 查询国服战力榜:`https://leirong.github.io/wzry-database-server/data/hero-power/{area_id}.json`(`1`=QQ安卓、`2`=QQ iOS、`3`=微信安卓、`4`=微信 iOS)
 
 所有响应保持 `{ "code": 0, "data": ... }` 结构。
 
 ## 数据更新
 
-- 抓取脚本:`scripts/fetch-data.js`(可本地 `node scripts/fetch-data.js` 手动跑一次)。
-- 定时任务:`.github/workflows/update-data.yml`,每天自动抓取并提交变更,也可在 Actions 页面手动触发。
+- 基础数据抓取:`scripts/fetch-data.js`(可本地 `node scripts/fetch-data.js` 手动跑一次),由 `.github/workflows/update-data.yml` 每天自动抓取。
+- 国服战力抓取:`scripts/fetch-hero-power.js`,由 `.github/workflows/update-hero-power.yml` 每天自动抓取(与基础数据任务分离,避免 Token 过期影响其他数据更新)。
+  - 需在仓库 Settings → Secrets and variables → Actions 中配置 3 个 Secrets:`KOHCAMP_TOKEN`、`KOHCAMP_USER_ID`、`KOHCAMP_ROLE_ID`(从王者营地 App 抓包获取)。
+  - 本地验证 Token 可用性(仅拉取 1 个区前 3 位英雄):
+    ```bash
+    KOHCAMP_TOKEN=xxx KOHCAMP_USER_ID=xxx KOHCAMP_ROLE_ID=xxx HERO_POWER_AREAS=1 HERO_POWER_LIMIT=3 node scripts/fetch-hero-power.js
+    ```
 
 ## 启用 GitHub Pages
 

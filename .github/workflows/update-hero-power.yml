@@ -1,0 +1,51 @@
+name: Update Hero Power
+
+on:
+  schedule:
+    # 每天一次(UTC 22:37 ≈ 北京时间 06:37),错开 update-data.yml(22:17)
+    - cron: '37 22 * * *'
+  workflow_dispatch:
+    inputs:
+      areas:
+        description: '要同步的大区编号(逗号分隔,1=QQ安卓 2=QQ iOS 3=微信安卓 4=微信 iOS)'
+        required: false
+        default: '1,2,3,4'
+
+permissions:
+  contents: write
+
+jobs:
+  update-hero-power:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: yarn
+
+      - name: Install dependencies
+        run: yarn install --frozen-lockfile
+
+      - name: Fetch hero power ranklist
+        env:
+          KOHCAMP_TOKEN: ${{ secrets.KOHCAMP_TOKEN }}
+          KOHCAMP_USER_ID: ${{ secrets.KOHCAMP_USER_ID }}
+          KOHCAMP_ROLE_ID: ${{ secrets.KOHCAMP_ROLE_ID }}
+          HERO_POWER_AREAS: ${{ github.event.inputs.areas || '1,2,3,4' }}
+        run: node scripts/fetch-hero-power.js
+
+      - name: Commit updated hero power data
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add data/hero-power
+          if git diff --staged --quiet; then
+            echo "国服战力数据无变化,跳过提交"
+          else
+            git commit -m "chore: update hero power [skip ci]"
+            git push
+          fi
