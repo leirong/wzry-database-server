@@ -10,6 +10,7 @@ app.use(cors())
 
 // set up static content
 app.use(express.static('public'))
+app.use('/data', express.static(path.join(__dirname, 'data')))
 
 const handleRequestError = (response, code, errorMessage) => {
   response.status(code).json({
@@ -118,6 +119,37 @@ app.get('/hero-power', async (_request, response) => {
       )
     }
     handleRequestError(response, 500, '国服战力数据读取失败')
+  }
+})
+
+app.get('/hero-power/:areaId/:heroId', async (_request, response) => {
+  const areaId = String(_request.params.areaId || '')
+  const heroId = String(_request.params.heroId || '')
+  if (!['1', '2', '3', '4'].includes(areaId)) {
+    return handleRequestError(response, 400, '无效的 area_id,可选值: 1/2/3/4')
+  }
+  if (!/^\d+$/.test(heroId)) {
+    return handleRequestError(response, 400, '无效的 hero_id')
+  }
+  const filePath = path.join(
+    __dirname,
+    'data',
+    'hero-power',
+    areaId,
+    `${heroId}.json`,
+  )
+  try {
+    const raw = await fs.promises.readFile(filePath, 'utf8')
+    response.json(JSON.parse(raw))
+  } catch (error) {
+    if (error.code === 'ENOENT') {
+      return handleRequestError(
+        response,
+        404,
+        '该英雄国服前 100 数据尚未生成,请先运行 node scripts/fetch-hero-power.js',
+      )
+    }
+    handleRequestError(response, 500, '英雄国服前 100 数据读取失败')
   }
 })
 

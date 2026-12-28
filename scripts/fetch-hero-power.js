@@ -17,6 +17,8 @@ const ROLE_ID = process.env.KOHCAMP_ROLE_ID
 
 const DELAY_MS = Number(process.env.HERO_POWER_DELAY_MS) || 1200
 const AREA_COOLDOWN_MS = Number(process.env.HERO_POWER_AREA_COOLDOWN_MS) || 15000
+const RATE_LIMIT_RETRY_DELAY_MS =
+  Number(process.env.HERO_POWER_RATE_LIMIT_DELAY_MS) || 60000
 const HERO_LIMIT = Number(process.env.HERO_POWER_LIMIT) || 0
 const TARGET_AREAS = (process.env.HERO_POWER_AREAS || DEFAULT_AREAS.join(','))
   .split(',')
@@ -25,11 +27,44 @@ const TARGET_AREAS = (process.env.HERO_POWER_AREAS || DEFAULT_AREAS.join(','))
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
 
-const writeJson = (filePath, payload) => {
+// 紧凑 JSON 写入,减小单英雄明细与大区汇总文件体积
+const writeJson = (filePath, payload, silent = false) => {
   fs.mkdirSync(path.dirname(filePath), { recursive: true })
-  fs.writeFileSync(filePath, JSON.stringify(payload, null, 2))
-  console.log(`✓ 写入 ${path.relative(path.join(__dirname, '..'), filePath)}`)
+  fs.writeFileSync(filePath, JSON.stringify(payload))
+  if (!silent) {
+    console.log(`✓ 写入 ${path.relative(path.join(__dirname, '..'), filePath)}`)
+  }
 }
+
+// 读取大区已有汇总记录用于增量合并,剥离旧版内联榜单字段以保持汇总文件轻量
+const loadExistingAreaSummary = (filePath) => {
+  const recordMap = new Map()
+  let latestUpdateTime = ''
+  if (!fs.existsSync(filePath)) {
+    return { recordMap, latestUpdateTime }
+  }
+  try {
+    const parsed = JSON.parse(fs.readFileSync(filePath, 'utf8'))
+    if (parsed?.update_time) {
+      latestUpdateTime = String(parsed.update_time)
+    }
+    const list = Array.isArray(parsed?.data) ? parsed.data : []
+    for (const item of list) {
+      const heroId = Number(item?.hero_id)
+      if (!heroId) continue
+      const { top10_list: _old10, top100_list: _old100, ...summary } = item
+      recordMap.set(heroId, summary)
+    }
+  } catch (error) {
+    console.warn(`读取已有汇总文件失败(${filePath}),将重新生成: ${error.message}`)
+  }
+  return { recordMap, latestUpdateTime }
+}
+
+const sortSummaryRecords = (recordMap) =>
+  Array.from(recordMap.values()).sort(
+    (a, b) => b.top10_score - a.top10_score || b.top1_score - a.top1_score,
+  )
 
 const normalizePlayer = (item) => ({
   rank_no: Number(item.rankNo) || 0,
@@ -83,72 +118,66 @@ const refreshSsoToken = async () => {
 
 let currentSsoToken = ''
 
-const RATE_LIMIT_BACKOFF_MS = [10000, 25000, 60000]
+// 调用王者营地荣耀榜接口:网络异常重试一次;遇 -30107 限流固定 60s 冷却无限重试;遇 -30003 自动刷新 ssoToken
+const fetchRankList = async (areaId, heroId) => {
+  let networkAttempt = 1
+  let refreshed = false
+  let rateLimitRetry = 0
 
-// 调用王者营地荣耀榜接口:网络异常重试一次;遇 -30107 限流自动退避冷却重试;遇 -30003 自动刷新 ssoToken
-const fetchRankList = async (
-  areaId,
-  heroId,
-  attempt = 1,
-  refreshed = false,
-  rateLimitRetry = 0,
-) => {
-  try {
-    const res = await axios.post(
-      RANKLIST_URL,
-      {
-        recommendPrivacy: '0',
-        areaId: String(areaId),
-        adcode: NATIONAL_ADCODE,
-        roleId: String(ROLE_ID),
-        heroId: String(heroId),
-      },
-      {
-        timeout: 20000,
-        headers: buildSsoHeaders(currentSsoToken),
-      },
-    )
-
-    const body = res.data || {}
-    if (String(body.returnCode) === '-30003' && !refreshed) {
-      console.log('检测到 ssoToken 失效,尝试自动刷新...')
-      currentSsoToken = await refreshSsoToken()
-      return fetchRankList(areaId, heroId, attempt, true, rateLimitRetry)
-    }
-
-    if (
-      String(body.returnCode) === '-30107' &&
-      rateLimitRetry < RATE_LIMIT_BACKOFF_MS.length
-    ) {
-      const waitMs = RATE_LIMIT_BACKOFF_MS[rateLimitRetry]
-      console.warn(
-        `⏳ [area=${areaId}] hero=${heroId} 触发营地限流(-30107),冷却 ${waitMs / 1000}s 后重试(${rateLimitRetry + 1}/${RATE_LIMIT_BACKOFF_MS.length})...`,
+  while (true) {
+    try {
+      const res = await axios.post(
+        RANKLIST_URL,
+        {
+          recommendPrivacy: '0',
+          areaId: String(areaId),
+          adcode: NATIONAL_ADCODE,
+          roleId: String(ROLE_ID),
+          heroId: String(heroId),
+        },
+        {
+          timeout: 20000,
+          headers: buildSsoHeaders(currentSsoToken),
+        },
       )
-      await sleep(waitMs)
-      return fetchRankList(areaId, heroId, attempt, refreshed, rateLimitRetry + 1)
-    }
+      networkAttempt = 1
 
-    if (body.result !== 0 || body.returnCode !== 0) {
-      const err = new Error(
-        `营地接口返回异常: result=${body.result}, returnCode=${body.returnCode}, returnMsg=${body.returnMsg || ''}`,
-      )
-      err.isAuthOrBizError = true
-      throw err
-    }
+      const body = res.data || {}
+      if (String(body.returnCode) === '-30003' && !refreshed) {
+        console.log('检测到 ssoToken 失效,尝试自动刷新...')
+        currentSsoToken = await refreshSsoToken()
+        refreshed = true
+        continue
+      }
 
-    return body.data || { list: [] }
-  } catch (error) {
-    if (!error.isAuthOrBizError && attempt < 2) {
-      await sleep(1500)
-      return fetchRankList(
-        areaId,
-        heroId,
-        attempt + 1,
-        refreshed,
-        rateLimitRetry,
-      )
+      if (String(body.returnCode) === '-30107') {
+        rateLimitRetry += 1
+        console.warn(
+          `⏳ [area=${areaId}] hero=${heroId} 触发营地限流(-30107),冷却 ${RATE_LIMIT_RETRY_DELAY_MS / 1000}s 后重试(第 ${rateLimitRetry} 次)...`,
+        )
+        await sleep(RATE_LIMIT_RETRY_DELAY_MS)
+        // 长时间限流等待后 token 可能过期,允许再次自动刷新
+        refreshed = false
+        continue
+      }
+
+      if (body.result !== 0 || body.returnCode !== 0) {
+        const err = new Error(
+          `营地接口返回异常: result=${body.result}, returnCode=${body.returnCode}, returnMsg=${body.returnMsg || ''}`,
+        )
+        err.isAuthOrBizError = true
+        throw err
+      }
+
+      return body.data || { list: [] }
+    } catch (error) {
+      if (!error.isAuthOrBizError && networkAttempt < 2) {
+        networkAttempt += 1
+        await sleep(1500)
+        continue
+      }
+      throw error
     }
-    throw error
   }
 }
 
@@ -179,45 +208,95 @@ async function main() {
 
   for (const areaId of TARGET_AREAS) {
     console.log(`开始抓取大区 areaId=${areaId},共 ${heros.length} 位英雄...`)
-    const records = []
-    let consecutiveFail = 0
-    let latestUpdateTime = ''
+    const areaSummaryPath = path.join(HERO_POWER_DIR, `${areaId}.json`)
+    const areaDetailDir = path.join(HERO_POWER_DIR, String(areaId))
+    fs.mkdirSync(areaDetailDir, { recursive: true })
 
-    for (const hero of heros) {
+    const { recordMap, latestUpdateTime: existingUpdateTime } =
+      loadExistingAreaSummary(areaSummaryPath)
+    let latestUpdateTime = existingUpdateTime
+    let consecutiveFail = 0
+    let fetchedValidCount = 0
+
+    for (let i = 0; i < heros.length; i += 1) {
+      const hero = heros[i]
       try {
         const data = await fetchRankList(areaId, hero.ename)
         const list = Array.isArray(data.list)
           ? data.list.map(normalizePlayer)
           : []
-        const top1 = list[0]
-        const top10 = list[9] || list[list.length - 1]
-        const top100 = list[99] || list[list.length - 1]
+        const top100List = list.slice(0, 100)
+        const top1 = top100List[0]
+        const top10 = top100List[9] || top100List[top100List.length - 1]
+        const top100 = top100List[99] || top100List[top100List.length - 1]
         const updateTime = data.updateTime ? String(data.updateTime) : ''
+        const top1Score = top1?.rank_value || 0
 
         if (updateTime && updateTime > latestUpdateTime) {
           latestUpdateTime = updateTime
         }
 
-        records.push({
+        const summaryRecord = {
           hero_id: hero.ename,
           hero_name: hero.cname,
-          top1_score: top1?.rank_value || 0,
+          top1_score: top1Score,
           top10_score: top10?.rank_value || 0,
           top100_score: top100?.rank_value || 0,
           top1_player: top1,
-          top10_list: list.slice(0, 10),
           update_time: updateTime,
-        })
+        }
+
+        const heroDetailPath = path.join(areaDetailDir, `${hero.ename}.json`)
+        const shouldWriteDetail =
+          top1Score > 0 || !fs.existsSync(heroDetailPath)
+        const shouldUpdateSummary =
+          top1Score > 0 || !recordMap.has(hero.ename)
+
+        // 每抓完 1 个英雄立刻写入单英雄前 100 文件,并增量合并写回大区汇总文件
+        if (shouldWriteDetail) {
+          writeJson(
+            heroDetailPath,
+            {
+              code: 0,
+              area_id: areaId,
+              ...summaryRecord,
+              data: top100List,
+            },
+            true,
+          )
+        }
+
+        if (shouldUpdateSummary) {
+          recordMap.set(hero.ename, summaryRecord)
+          writeJson(
+            areaSummaryPath,
+            {
+              code: 0,
+              area_id: areaId,
+              update_time:
+                latestUpdateTime || String(Math.floor(Date.now() / 1000)),
+              data: sortSummaryRecords(recordMap),
+            },
+            true,
+          )
+        }
+
+        if (top1Score > 0) {
+          fetchedValidCount += 1
+        }
         consecutiveFail = 0
+        console.log(
+          `✓ [area=${areaId}] (${i + 1}/${heros.length}) ${hero.cname}(${hero.ename}) 国一=${top1Score} 国十=${summaryRecord.top10_score} 共${top100List.length}人`,
+        )
       } catch (error) {
         consecutiveFail += 1
         console.warn(
           `✗ [area=${areaId}] ${hero.cname}(${hero.ename}) 抓取失败: ${error.message}`,
         )
-        // 连续 3 次失败直接中断,避免无效刷请求且绝不覆盖旧文件
+        // 连续 3 次非限流异常中断任务,此前已落盘的英雄文件与汇总均保留
         if (consecutiveFail >= 3) {
           throw new Error(
-            `大区 ${areaId} 连续失败 ${consecutiveFail} 次,终止任务(保留已有静态数据): ${error.message}`,
+            `大区 ${areaId} 连续失败 ${consecutiveFail} 次,终止任务(已保留已完成英雄数据): ${error.message}`,
           )
         }
       }
@@ -226,26 +305,11 @@ async function main() {
       await sleep(DELAY_MS + Math.floor(Math.random() * 400))
     }
 
-    const validCount = records.filter((item) => item.top1_score > 0).length
-    const minRequired = HERO_LIMIT > 0 ? 1 : Math.ceil(heros.length * 0.8)
-    if (validCount < minRequired) {
-      throw new Error(
-        `大区 ${areaId} 有效战力英雄数不足(${validCount}/${heros.length}),跳过覆盖以保护旧数据`,
-      )
-    }
-
-    records.sort(
-      (a, b) => b.top10_score - a.top10_score || b.top1_score - a.top1_score,
+    console.log(
+      `✓ 大区 ${areaId} 完成: 本轮有效更新 ${fetchedValidCount}/${heros.length} 位英雄,汇总文件共 ${recordMap.size} 位英雄`,
     )
 
-    writeJson(path.join(HERO_POWER_DIR, `${areaId}.json`), {
-      code: 0,
-      area_id: areaId,
-      update_time: latestUpdateTime || String(Math.floor(Date.now() / 1000)),
-      data: records,
-    })
-
-    // 切换下一个大区前主动冷却,避免连续高频触发 -30107 限流
+    // 切换下一个大区前主动冷却
     if (areaId !== TARGET_AREAS[TARGET_AREAS.length - 1]) {
       console.log(`大区 ${areaId} 完成,冷却 ${AREA_COOLDOWN_MS / 1000}s 后继续下一大区...`)
       await sleep(AREA_COOLDOWN_MS)
