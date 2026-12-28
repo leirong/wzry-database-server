@@ -48,4 +48,4 @@
 
 ## 启用 GitHub Pages
 
-Settings → Pages → Source 选 `Deploy from a branch`,分支 `main`、目录 `/ (root)`。
+Settings → Pages → Source 选 `GitHub Actions`,由 `.github/workflows/deploy-pages.yml` 自动发布 `data/` 静态目录(`update-data.yml` 和 `update-hero-power.yml` 推送新数据后也会自动触发部署)。
