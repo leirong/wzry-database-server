@@ -1,48 +1,29 @@
 name: Update Data
-
 on:
   schedule:
-    # 每天一次(UTC 22:17 ≈ 北京时间 06:17),分钟错峰避免整点拥堵
-    - cron: '17 22 * * *'
+    - cron: '17 22 * * *' # 北京时间 06:17
   workflow_dispatch: {}
   push:
     branches: [main]
-    paths:
-      - 'scripts/fetch-data.js'
-      - 'src/constants.js'
-      - 'src/services/upstream.js'
-      - 'src/utils/common.js'
-      - 'src/utils/file.js'
-      - '.github/workflows/update-data.yml'
+    paths: ['scripts/fetch-data.js', 'src/shared.js', 'src/services/upstream.js', '.github/workflows/update-data.yml']
 
-# 与 update-hero-power.yml 共享串行锁,避免同时推送 main 冲突
-concurrency:
-  group: update-repo-data
-  cancel-in-progress: false
+concurrency: { group: update-repo-data, cancel-in-progress: false }
 
 jobs:
   update-data:
     runs-on: ubuntu-latest
-    permissions:
-      contents: write
-    outputs:
-      changed: ${{ steps.commit.outputs.changed }}
+    permissions: { contents: write }
+    outputs: { changed: '${{ steps.commit.outputs.changed }}' }
     steps:
       - name: Checkout
         uses: actions/checkout@v6
-
       - name: Setup Node
         uses: actions/setup-node@v6
-        with:
-          node-version: 24
-          cache: yarn
-
+        with: { node-version: 24, cache: yarn }
       - name: Install dependencies
         run: yarn install --frozen-lockfile
-
       - name: Fetch data
         run: node scripts/fetch-data.js
-
       - name: Commit updated data
         id: commit
         run: |
@@ -50,7 +31,6 @@ jobs:
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add data
           if git diff --staged --quiet; then
-            echo "数据无变化,跳过提交"
             echo "changed=false" >> "$GITHUB_OUTPUT"
           else
             git commit -m "chore: update data [skip ci]"
@@ -62,8 +42,5 @@ jobs:
   deploy:
     needs: update-data
     if: needs.update-data.outputs.changed == 'true'
-    permissions:
-      contents: read
-      pages: write
-      id-token: write
+    permissions: { contents: read, pages: write, id-token: write }
     uses: ./.github/workflows/deploy-pages.yml

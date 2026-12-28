@@ -1,43 +1,30 @@
 name: Update Hero Power
-
 on:
   schedule:
-    # 每天一次(UTC 19:23 = 北京时间 03:23),依次同步四大区;遇 -30107 固定 60s 冷却持续重试直至完成
-    - cron: '23 19 * * *'
+    - cron: '23 19 * * *' # 北京时间 03:23
   workflow_dispatch:
     inputs:
       areas:
-        description: '要同步的大区编号(逗号分隔,默认全部: 1=QQ安卓 2=QQ iOS 3=微信安卓 4=微信 iOS)'
+        description: '大区编号(逗号分隔,默认 1,2,3,4)'
         required: false
         default: '1,2,3,4'
 
-# 与 update-data.yml 共享串行锁,避免同时推送 main 导致 push 冲突白耗配额
-concurrency:
-  group: update-repo-data
-  cancel-in-progress: false
+concurrency: { group: update-repo-data, cancel-in-progress: false }
 
 jobs:
   update-hero-power:
     runs-on: ubuntu-latest
-    permissions:
-      contents: write
-    outputs:
-      changed: ${{ steps.commit.outputs.changed }}
-    # GitHub 托管 runner 单 job 上限为 360 分钟(6 小时);抓取步骤单独设 350 分钟超时,预留 10 分钟给环境准备与超时后提交
+    permissions: { contents: write }
+    outputs: { changed: '${{ steps.commit.outputs.changed }}' }
     timeout-minutes: 360
     steps:
       - name: Checkout
         uses: actions/checkout@v6
-
       - name: Setup Node
         uses: actions/setup-node@v6
-        with:
-          node-version: 24
-          cache: yarn
-
+        with: { node-version: 24, cache: yarn }
       - name: Install dependencies
         run: yarn install --frozen-lockfile
-
       - name: Fetch hero power ranklist
         id: fetch
         timeout-minutes: 350
@@ -48,7 +35,6 @@ jobs:
           KOHCAMP_ROLE_ID: ${{ secrets.KOHCAMP_ROLE_ID }}
           HERO_POWER_AREAS: ${{ github.event.inputs.areas || '1,2,3,4' }}
         run: node scripts/fetch-hero-power.js
-
       - name: Commit updated hero power data
         id: commit
         env:
@@ -59,33 +45,21 @@ jobs:
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add data/hero-power
           if git diff --staged --quiet; then
-            echo "国服战力数据无变化,跳过提交"
             echo "changed=false" >> "$GITHUB_OUTPUT"
           else
-            COMMIT_SUFFIX=""
-            if [ "$FETCH_OUTCOME" != "success" ]; then
-              echo "::warning::抓取未完整结束(outcome=${FETCH_OUTCOME}),将保存并部署已抓取的部分数据"
-              COMMIT_SUFFIX=" (partial)"
-            fi
-            git commit -m "chore: update hero power (area ${TARGET_AREAS})${COMMIT_SUFFIX} [skip ci]"
+            SUFFIX=""
+            [ "$FETCH_OUTCOME" != "success" ] && echo "::warning::抓取未完整结束(outcome=${FETCH_OUTCOME}),保存已抓取部分" && SUFFIX=" (partial)"
+            git commit -m "chore: update hero power (area ${TARGET_AREAS})${SUFFIX} [skip ci]"
             git pull --rebase --autostash origin main
             git push
             echo "changed=true" >> "$GITHUB_OUTPUT"
           fi
-
       - name: Fail if fetch did not succeed and no data changed
         if: steps.fetch.outcome != 'success' && steps.commit.outputs.changed != 'true'
-        env:
-          FETCH_OUTCOME: ${{ steps.fetch.outcome }}
-        run: |
-          echo "::error::抓取未成功(outcome=${FETCH_OUTCOME})且未产生任何新数据"
-          exit 1
+        run: echo "::error::抓取未成功(outcome=${{ steps.fetch.outcome }})且未产生任何新数据" && exit 1
 
   deploy:
     needs: update-hero-power
     if: always() && !cancelled() && needs.update-hero-power.outputs.changed == 'true'
-    permissions:
-      contents: read
-      pages: write
-      id-token: write
+    permissions: { contents: read, pages: write, id-token: write }
     uses: ./.github/workflows/deploy-pages.yml

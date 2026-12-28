@@ -1,47 +1,28 @@
 name: Deploy GitHub Pages
-
 on:
   push:
     branches: [main]
-    paths:
-      - 'data/**'
-      - '.github/workflows/deploy-pages.yml'
+    paths: ['data/**', '.github/workflows/deploy-pages.yml']
   workflow_dispatch: {}
   workflow_call: {}
 
 jobs:
   deploy:
     runs-on: ubuntu-latest
-    # 保证同一时间只进行一次 Pages 部署,不中断正在进行的部署
-    concurrency:
-      group: pages
-      cancel-in-progress: false
-    permissions:
-      contents: read
-      pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+    concurrency: { group: pages, cancel-in-progress: false }
+    permissions: { contents: read, pages: write, id-token: write }
+    environment: { name: github-pages, url: '${{ steps.deployment.outputs.page_url }}' }
     steps:
       - name: Checkout
         uses: actions/checkout@v6
-        with:
-          ref: main
-
+        with: { ref: main }
       - name: Setup Pages
         uses: actions/configure-pages@v6
-
       - name: Prepare static site
-        run: |
-          mkdir -p _site
-          cp -r data _site/data
-
+        run: mkdir -p _site && cp -r data _site/data
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v5
-        with:
-          path: _site
-
+        with: { path: _site }
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v5
