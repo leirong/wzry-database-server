@@ -9,7 +9,11 @@
     "express": "^4.18.2"
   },
   "scripts": {
-    "start": "nodemon server.js"
+    "start": "nodemon server.js",
+    "serve": "node server.js",
+    "fetch:data": "node scripts/fetch-data.js",
+    "fetch:hero-power": "node scripts/fetch-hero-power.js",
+    "test": "node --test"
   },
   "devDependencies": {
     "nodemon": "^3.0.3"

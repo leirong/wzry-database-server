@@ -1,50 +1,120 @@
 const fs = require('fs')
 const path = require('path')
-const axios = require('axios')
+const {
+  HERO_POWER_DIR,
+  HEROS_FILE,
+  ALL_AREA_IDS,
+  isValidAreaId,
+} = require('../src/constants')
+const { sleep } = require('../src/utils/common')
+const { writeJsonSync, readJsonSync } = require('../src/utils/file')
+const { createKohcampClient } = require('../src/services/kohcamp')
 
-const REFRESH_URL = 'https://kohcamp.qq.com/sso/refreshqrlogin'
-const RANKLIST_URL = 'https://kohcamp.qq.com/honor/ranklist'
-const NATIONAL_ADCODE = '156' // 全国榜(含国服最强前十与国服百强)
-const DEFAULT_AREAS = ['1', '2', '3', '4'] // 1=QQ安卓, 2=QQ iOS, 3=微信安卓, 4=微信 iOS
+const DEFAULT_DELAY_MS = 1200
+const DEFAULT_JITTER_MS = 400
+const DEFAULT_AREA_COOLDOWN_MS = 15000
+const DEFAULT_RATE_LIMIT_DELAY_MS = 60000
+const MAX_CONSECUTIVE_FAILURES = 3
 
-const DATA_DIR = path.join(__dirname, '..', 'data')
-const HERO_POWER_DIR = path.join(DATA_DIR, 'hero-power')
-const HEROS_FILE = path.join(DATA_DIR, 'heros.json')
+/**
+ * @typedef {object} HeroPowerConfig
+ * @property {string} ssoOpenId 营地网页版 ssoOpenId
+ * @property {string} refreshToken 营地网页版 refreshToken
+ * @property {string} roleId 游戏角色 ID
+ * @property {string[]} targetAreas 要同步的大区列表
+ * @property {number} delayMs 单英雄请求基础间隔(ms)
+ * @property {number} areaCooldownMs 切换大区前的冷却时间(ms)
+ * @property {number} rateLimitRetryDelayMs 触发限流后的冷却时间(ms)
+ * @property {number} heroLimit 抓取英雄数量上限(0 表示全量)
+ */
 
-const SSO_OPENID = process.env.KOHCAMP_SSO_OPENID
-const REFRESH_TOKEN = process.env.KOHCAMP_REFRESH_TOKEN
-const ROLE_ID = process.env.KOHCAMP_ROLE_ID
+/**
+ * @typedef {object} HeroSummaryRecord
+ * @property {number} hero_id 英雄 ID
+ * @property {string} hero_name 英雄名称
+ * @property {number} top1_score 国服第一战力
+ * @property {number} top10_score 国服前十战力门槛
+ * @property {number} top100_score 国服百强战力门槛
+ * @property {Record<string, any> | undefined} top1_player 国服第一玩家原始信息
+ * @property {string} update_time 榜单更新时间戳
+ */
 
-const DELAY_MS = Number(process.env.HERO_POWER_DELAY_MS) || 1200
-const AREA_COOLDOWN_MS = Number(process.env.HERO_POWER_AREA_COOLDOWN_MS) || 15000
-const RATE_LIMIT_RETRY_DELAY_MS =
-  Number(process.env.HERO_POWER_RATE_LIMIT_DELAY_MS) || 60000
-const HERO_LIMIT = Number(process.env.HERO_POWER_LIMIT) || 0
-const TARGET_AREAS = (process.env.HERO_POWER_AREAS || DEFAULT_AREAS.join(','))
-  .split(',')
-  .map((s) => s.trim())
-  .filter((s) => DEFAULT_AREAS.includes(s))
+const parseNumberEnv = (value, fallback) => Number(value) || fallback
 
-const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
+/**
+ * 从环境变量解析并校验国服战力抓取配置
+ * @param {NodeJS.ProcessEnv} [env]
+ * @returns {HeroPowerConfig}
+ */
+const loadConfig = (env = process.env) => {
+  const ssoOpenId = env.KOHCAMP_SSO_OPENID
+  const refreshToken = env.KOHCAMP_REFRESH_TOKEN
+  const roleId = env.KOHCAMP_ROLE_ID
 
-// 紧凑 JSON 写入,减小单英雄明细与大区汇总文件体积
-const writeJson = (filePath, payload, silent = false) => {
-  fs.mkdirSync(path.dirname(filePath), { recursive: true })
-  fs.writeFileSync(filePath, JSON.stringify(payload))
-  if (!silent) {
-    console.log(`✓ 写入 ${path.relative(path.join(__dirname, '..'), filePath)}`)
+  if (!ssoOpenId || !refreshToken || !roleId) {
+    throw new Error(
+      '缺少必需环境变量: KOHCAMP_SSO_OPENID / KOHCAMP_REFRESH_TOKEN / KOHCAMP_ROLE_ID',
+    )
+  }
+
+  const targetAreas = (env.HERO_POWER_AREAS || ALL_AREA_IDS.join(','))
+    .split(',')
+    .map((item) => item.trim())
+    .filter(isValidAreaId)
+
+  if (!targetAreas.length) {
+    throw new Error(
+      `HERO_POWER_AREAS 无有效大区,可选值: ${ALL_AREA_IDS.join(',')}`,
+    )
+  }
+
+  return {
+    ssoOpenId,
+    refreshToken,
+    roleId,
+    targetAreas,
+    delayMs: parseNumberEnv(env.HERO_POWER_DELAY_MS, DEFAULT_DELAY_MS),
+    areaCooldownMs: parseNumberEnv(
+      env.HERO_POWER_AREA_COOLDOWN_MS,
+      DEFAULT_AREA_COOLDOWN_MS,
+    ),
+    rateLimitRetryDelayMs: parseNumberEnv(
+      env.HERO_POWER_RATE_LIMIT_DELAY_MS,
+      DEFAULT_RATE_LIMIT_DELAY_MS,
+    ),
+    heroLimit: parseNumberEnv(env.HERO_POWER_LIMIT, 0),
   }
 }
 
-// 读取大区已有汇总记录用于增量合并,剥离旧版内联榜单字段以保持汇总文件轻量
+/**
+ * 加载英雄基础列表并按上限截取
+ * @param {string} filePath `heros.json` 路径
+ * @param {number} [limit=0] 限制条数,0 表示不限制
+ * @returns {Array<{ ename: number, cname: string }>}
+ */
+const loadHeroList = (filePath, limit = 0) => {
+  const herosJson = readJsonSync(filePath)
+  const allHeros = Array.isArray(herosJson?.data) ? herosJson.data : []
+  if (!allHeros.length) {
+    throw new Error('data/heros.json 为空,请先运行 scripts/fetch-data.js')
+  }
+  return limit > 0 ? allHeros.slice(0, limit) : allHeros
+}
+
+/**
+ * 读取大区已有汇总记录用于增量合并
+ * @param {string} filePath 大区汇总 JSON 路径
+ * @returns {{ recordMap: Map<number, HeroSummaryRecord>, latestUpdateTime: string }}
+ */
 const loadExistingAreaSummary = (filePath) => {
   const recordMap = new Map()
   let latestUpdateTime = ''
   if (!fs.existsSync(filePath)) {
     return { recordMap, latestUpdateTime }
   }
+
   try {
-    const parsed = JSON.parse(fs.readFileSync(filePath, 'utf8'))
+    const parsed = readJsonSync(filePath)
     if (parsed?.update_time) {
       latestUpdateTime = String(parsed.update_time)
     }
@@ -52,272 +122,253 @@ const loadExistingAreaSummary = (filePath) => {
     for (const item of list) {
       const heroId = Number(item?.hero_id)
       if (!heroId) continue
-      const { top10_list: _old10, top100_list: _old100, ...summary } = item
-      recordMap.set(heroId, summary)
+      recordMap.set(heroId, item)
     }
   } catch (error) {
     console.warn(`读取已有汇总文件失败(${filePath}),将重新生成: ${error.message}`)
   }
+
   return { recordMap, latestUpdateTime }
 }
 
+/**
+ * 按国十战力降序、国一战力降序排列汇总记录
+ * @param {Map<number, HeroSummaryRecord>} recordMap
+ * @returns {HeroSummaryRecord[]}
+ */
 const sortSummaryRecords = (recordMap) =>
   Array.from(recordMap.values()).sort(
     (a, b) => b.top10_score - a.top10_score || b.top1_score - a.top1_score,
   )
 
-const normalizePlayer = (item) => ({
-  rank_no: Number(item.rankNo) || 0,
-  role_id: String(item.roleId ?? ''),
-  role_name: String(item.roleName ?? ''),
-  role_icon: String(item.roleIcon ?? ''),
-  role_job_name: String(item.roleJobName ?? ''),
-  rank_value: Number(item.rankValue) || 0,
-  rank_change: Number(item.rankChange) || 0,
-  rank_val_change: Number(item.rankValChange) || 0,
-  server_id: Number(item.serverId) || 0,
-  is_hide: Boolean(item.isHide),
-})
+/**
+ * 从营地原始荣耀榜数据提取单英雄战力汇总记录
+ * @param {{ ename: number, cname: string }} hero
+ * @param {Record<string, any>} rawData
+ * @returns {{ listLength: number, updateTime: string, summaryRecord: HeroSummaryRecord }}
+ */
+const buildHeroSummaryRecord = (hero, rawData) => {
+  const list = Array.isArray(rawData?.list) ? rawData.list : []
+  const top1 = list[0]
+  const top10 = list[9] || list[list.length - 1]
+  const top100 = list[99] || list[list.length - 1]
+  const updateTime = rawData?.updateTime ? String(rawData.updateTime) : ''
+  const top1Score = Number(top1?.rankValue) || 0
 
-const buildSsoHeaders = (ssoToken = '') => ({
-  'Content-Type': 'application/json',
-  Accept: '*/*',
-  ssoOpenId: SSO_OPENID,
-  ssoToken,
-  ssoAppId: 'campPc',
-  ssoBusinessId: 'pc',
-  noencrypt: '1',
-})
-
-// 使用网页版 refreshToken 换取最新 ssoToken
-const refreshSsoToken = async () => {
-  const res = await axios.post(
-    REFRESH_URL,
-    {
-      grant_type: 'refresh_token',
-      refresh_token: REFRESH_TOKEN,
+  return {
+    listLength: list.length,
+    updateTime,
+    summaryRecord: {
+      hero_id: hero.ename,
+      hero_name: hero.cname,
+      top1_score: top1Score,
+      top10_score: Number(top10?.rankValue) || 0,
+      top100_score: Number(top100?.rankValue) || 0,
+      top1_player: top1,
+      update_time: updateTime,
     },
-    {
-      timeout: 20000,
-      headers: buildSsoHeaders(),
-    },
-  )
-
-  const body = res.data || {}
-  const ssoToken =
-    body.session?.ssoToken || body.data?.session?.ssoToken || ''
-  if (!ssoToken) {
-    const err = new Error(
-      `刷新 ssoToken 失败(可能是 KOHCAMP_REFRESH_TOKEN 已失效,请重新登录 yingdi.qq.com 更新): returnCode=${body.returnCode}, returnMsg=${body.returnMsg || ''}`,
-    )
-    err.isAuthOrBizError = true
-    throw err
   }
-  return ssoToken
 }
 
-let currentSsoToken = ''
+/**
+ * 持久化单英雄原始榜单明细文件,并增量合并写回大区汇总文件
+ * @param {{
+ *   areaId: string,
+ *   hero: { ename: number, cname: string },
+ *   rawData: Record<string, any>,
+ *   summaryRecord: HeroSummaryRecord,
+ *   areaDetailDir: string,
+ *   areaSummaryPath: string,
+ *   recordMap: Map<number, HeroSummaryRecord>,
+ *   latestUpdateTime: string,
+ * }} params
+ */
+const persistHeroResult = ({
+  areaId,
+  hero,
+  rawData,
+  summaryRecord,
+  areaDetailDir,
+  areaSummaryPath,
+  recordMap,
+  latestUpdateTime,
+}) => {
+  const heroDetailPath = path.join(areaDetailDir, `${hero.ename}.json`)
+  const hasValidScore = summaryRecord.top1_score > 0
+  const shouldWriteDetail = hasValidScore || !fs.existsSync(heroDetailPath)
+  const shouldUpdateSummary = hasValidScore || !recordMap.has(hero.ename)
 
-// 调用王者营地荣耀榜接口:网络异常重试一次;遇 -30107 限流固定 60s 冷却无限重试;遇 -30003 自动刷新 ssoToken
-const fetchRankList = async (areaId, heroId) => {
-  let networkAttempt = 1
-  let refreshed = false
-  let rateLimitRetry = 0
+  if (shouldWriteDetail) {
+    writeJsonSync(
+      heroDetailPath,
+      {
+        code: 0,
+        area_id: areaId,
+        ...summaryRecord,
+        data: rawData,
+      },
+      { silent: true },
+    )
+  }
 
-  while (true) {
+  if (shouldUpdateSummary) {
+    recordMap.set(hero.ename, summaryRecord)
+    writeJsonSync(
+      areaSummaryPath,
+      {
+        code: 0,
+        area_id: areaId,
+        update_time:
+          latestUpdateTime || String(Math.floor(Date.now() / 1000)),
+        data: sortSummaryRecords(recordMap),
+      },
+      { silent: true },
+    )
+  }
+}
+
+/**
+ * 同步单个大区下全部英雄的国服战力数据
+ * @param {{
+ *   client: ReturnType<typeof createKohcampClient>,
+ *   areaId: string,
+ *   heros: Array<{ ename: number, cname: string }>,
+ *   heroPowerDir?: string,
+ *   delayMs?: number,
+ *   jitterMs?: number,
+ *   maxConsecutiveFailures?: number,
+ *   sleepFn?: (ms: number) => Promise<void>,
+ *   logger?: { log: Function, warn: Function },
+ * }} options
+ * @returns {Promise<{ fetchedValidCount: number, totalSummaryCount: number }>}
+ */
+const syncArea = async ({
+  client,
+  areaId,
+  heros,
+  heroPowerDir = HERO_POWER_DIR,
+  delayMs = DEFAULT_DELAY_MS,
+  jitterMs = DEFAULT_JITTER_MS,
+  maxConsecutiveFailures = MAX_CONSECUTIVE_FAILURES,
+  sleepFn = sleep,
+  logger = console,
+}) => {
+  logger.log(`开始抓取大区 areaId=${areaId},共 ${heros.length} 位英雄...`)
+  const areaSummaryPath = path.join(heroPowerDir, `${areaId}.json`)
+  const areaDetailDir = path.join(heroPowerDir, String(areaId))
+  fs.mkdirSync(areaDetailDir, { recursive: true })
+
+  const { recordMap, latestUpdateTime: existingUpdateTime } =
+    loadExistingAreaSummary(areaSummaryPath)
+  let latestUpdateTime = existingUpdateTime
+  let consecutiveFail = 0
+  let fetchedValidCount = 0
+
+  for (let i = 0; i < heros.length; i += 1) {
+    const hero = heros[i]
     try {
-      const res = await axios.post(
-        RANKLIST_URL,
-        {
-          recommendPrivacy: '0',
-          areaId: String(areaId),
-          adcode: NATIONAL_ADCODE,
-          roleId: String(ROLE_ID),
-          heroId: String(heroId),
-        },
-        {
-          timeout: 20000,
-          headers: buildSsoHeaders(currentSsoToken),
-        },
+      const rawData = await client.fetchRankList(areaId, hero.ename)
+      const { listLength, updateTime, summaryRecord } = buildHeroSummaryRecord(
+        hero,
+        rawData,
       )
-      networkAttempt = 1
 
-      const body = res.data || {}
-      if (String(body.returnCode) === '-30003' && !refreshed) {
-        console.log('检测到 ssoToken 失效,尝试自动刷新...')
-        currentSsoToken = await refreshSsoToken()
-        refreshed = true
-        continue
+      if (updateTime && updateTime > latestUpdateTime) {
+        latestUpdateTime = updateTime
       }
 
-      if (String(body.returnCode) === '-30107') {
-        rateLimitRetry += 1
-        console.warn(
-          `⏳ [area=${areaId}] hero=${heroId} 触发营地限流(-30107),冷却 ${RATE_LIMIT_RETRY_DELAY_MS / 1000}s 后重试(第 ${rateLimitRetry} 次)...`,
-        )
-        await sleep(RATE_LIMIT_RETRY_DELAY_MS)
-        // 长时间限流等待后 token 可能过期,允许再次自动刷新
-        refreshed = false
-        continue
-      }
+      persistHeroResult({
+        areaId,
+        hero,
+        rawData,
+        summaryRecord,
+        areaDetailDir,
+        areaSummaryPath,
+        recordMap,
+        latestUpdateTime,
+      })
 
-      if (body.result !== 0 || body.returnCode !== 0) {
-        const err = new Error(
-          `营地接口返回异常: result=${body.result}, returnCode=${body.returnCode}, returnMsg=${body.returnMsg || ''}`,
-        )
-        err.isAuthOrBizError = true
-        throw err
+      if (summaryRecord.top1_score > 0) {
+        fetchedValidCount += 1
       }
-
-      return body.data || { list: [] }
+      consecutiveFail = 0
+      logger.log(
+        `✓ [area=${areaId}] (${i + 1}/${heros.length}) ${hero.cname}(${hero.ename}) 国一=${summaryRecord.top1_score} 国十=${summaryRecord.top10_score} 共${listLength}人`,
+      )
     } catch (error) {
-      if (!error.isAuthOrBizError && networkAttempt < 2) {
-        networkAttempt += 1
-        await sleep(1500)
-        continue
+      consecutiveFail += 1
+      logger.warn(
+        `✗ [area=${areaId}] ${hero.cname}(${hero.ename}) 抓取失败: ${error.message}`,
+      )
+      // 连续多次非限流异常中断任务,此前已落盘的英雄文件与汇总均保留
+      if (consecutiveFail >= maxConsecutiveFailures) {
+        throw new Error(
+          `大区 ${areaId} 连续失败 ${consecutiveFail} 次,终止任务(已保留已完成英雄数据): ${error.message}`,
+        )
       }
-      throw error
     }
+
+    // 基础延迟 + 随机抖动,降低触发风控概率
+    await sleepFn(delayMs + Math.floor(Math.random() * jitterMs))
+  }
+
+  logger.log(
+    `✓ 大区 ${areaId} 完成: 本轮有效更新 ${fetchedValidCount}/${heros.length} 位英雄,汇总文件共 ${recordMap.size} 位英雄`,
+  )
+
+  return {
+    fetchedValidCount,
+    totalSummaryCount: recordMap.size,
   }
 }
 
 async function main() {
-  if (!SSO_OPENID || !REFRESH_TOKEN || !ROLE_ID) {
-    throw new Error(
-      '缺少必需环境变量: KOHCAMP_SSO_OPENID / KOHCAMP_REFRESH_TOKEN / KOHCAMP_ROLE_ID',
-    )
-  }
-  if (!TARGET_AREAS.length) {
-    throw new Error(
-      `HERO_POWER_AREAS 无有效大区,可选值: ${DEFAULT_AREAS.join(',')}`,
-    )
-  }
+  const config = loadConfig(process.env)
+  const heros = loadHeroList(HEROS_FILE, config.heroLimit)
 
-  const herosJson = JSON.parse(fs.readFileSync(HEROS_FILE, 'utf8'))
-  const allHeros = Array.isArray(herosJson.data) ? herosJson.data : []
-  if (!allHeros.length) {
-    throw new Error('data/heros.json 为空,请先运行 scripts/fetch-data.js')
-  }
+  const client = createKohcampClient({
+    ssoOpenId: config.ssoOpenId,
+    refreshToken: config.refreshToken,
+    roleId: config.roleId,
+    rateLimitRetryDelayMs: config.rateLimitRetryDelayMs,
+  })
 
   console.log('正在通过 refreshToken 获取最新 ssoToken...')
-  currentSsoToken = await refreshSsoToken()
+  await client.refreshSsoToken()
   console.log('✓ ssoToken 获取成功')
 
-  const heros = HERO_LIMIT > 0 ? allHeros.slice(0, HERO_LIMIT) : allHeros
   fs.mkdirSync(HERO_POWER_DIR, { recursive: true })
 
-  for (const areaId of TARGET_AREAS) {
-    console.log(`开始抓取大区 areaId=${areaId},共 ${heros.length} 位英雄...`)
-    const areaSummaryPath = path.join(HERO_POWER_DIR, `${areaId}.json`)
-    const areaDetailDir = path.join(HERO_POWER_DIR, String(areaId))
-    fs.mkdirSync(areaDetailDir, { recursive: true })
-
-    const { recordMap, latestUpdateTime: existingUpdateTime } =
-      loadExistingAreaSummary(areaSummaryPath)
-    let latestUpdateTime = existingUpdateTime
-    let consecutiveFail = 0
-    let fetchedValidCount = 0
-
-    for (let i = 0; i < heros.length; i += 1) {
-      const hero = heros[i]
-      try {
-        const data = await fetchRankList(areaId, hero.ename)
-        const list = Array.isArray(data.list)
-          ? data.list.map(normalizePlayer)
-          : []
-        const top100List = list.slice(0, 100)
-        const top1 = top100List[0]
-        const top10 = top100List[9] || top100List[top100List.length - 1]
-        const top100 = top100List[99] || top100List[top100List.length - 1]
-        const updateTime = data.updateTime ? String(data.updateTime) : ''
-        const top1Score = top1?.rank_value || 0
-
-        if (updateTime && updateTime > latestUpdateTime) {
-          latestUpdateTime = updateTime
-        }
-
-        const summaryRecord = {
-          hero_id: hero.ename,
-          hero_name: hero.cname,
-          top1_score: top1Score,
-          top10_score: top10?.rank_value || 0,
-          top100_score: top100?.rank_value || 0,
-          top1_player: top1,
-          update_time: updateTime,
-        }
-
-        const heroDetailPath = path.join(areaDetailDir, `${hero.ename}.json`)
-        const shouldWriteDetail =
-          top1Score > 0 || !fs.existsSync(heroDetailPath)
-        const shouldUpdateSummary =
-          top1Score > 0 || !recordMap.has(hero.ename)
-
-        // 每抓完 1 个英雄立刻写入单英雄前 100 文件,并增量合并写回大区汇总文件
-        if (shouldWriteDetail) {
-          writeJson(
-            heroDetailPath,
-            {
-              code: 0,
-              area_id: areaId,
-              ...summaryRecord,
-              data: top100List,
-            },
-            true,
-          )
-        }
-
-        if (shouldUpdateSummary) {
-          recordMap.set(hero.ename, summaryRecord)
-          writeJson(
-            areaSummaryPath,
-            {
-              code: 0,
-              area_id: areaId,
-              update_time:
-                latestUpdateTime || String(Math.floor(Date.now() / 1000)),
-              data: sortSummaryRecords(recordMap),
-            },
-            true,
-          )
-        }
-
-        if (top1Score > 0) {
-          fetchedValidCount += 1
-        }
-        consecutiveFail = 0
-        console.log(
-          `✓ [area=${areaId}] (${i + 1}/${heros.length}) ${hero.cname}(${hero.ename}) 国一=${top1Score} 国十=${summaryRecord.top10_score} 共${top100List.length}人`,
-        )
-      } catch (error) {
-        consecutiveFail += 1
-        console.warn(
-          `✗ [area=${areaId}] ${hero.cname}(${hero.ename}) 抓取失败: ${error.message}`,
-        )
-        // 连续 3 次非限流异常中断任务,此前已落盘的英雄文件与汇总均保留
-        if (consecutiveFail >= 3) {
-          throw new Error(
-            `大区 ${areaId} 连续失败 ${consecutiveFail} 次,终止任务(已保留已完成英雄数据): ${error.message}`,
-          )
-        }
-      }
-
-      // 基础延迟 + 0~400ms 抖动,降低触发风控概率
-      await sleep(DELAY_MS + Math.floor(Math.random() * 400))
-    }
-
-    console.log(
-      `✓ 大区 ${areaId} 完成: 本轮有效更新 ${fetchedValidCount}/${heros.length} 位英雄,汇总文件共 ${recordMap.size} 位英雄`,
-    )
+  for (let idx = 0; idx < config.targetAreas.length; idx += 1) {
+    const areaId = config.targetAreas[idx]
+    await syncArea({
+      client,
+      areaId,
+      heros,
+      delayMs: config.delayMs,
+    })
 
     // 切换下一个大区前主动冷却
-    if (areaId !== TARGET_AREAS[TARGET_AREAS.length - 1]) {
-      console.log(`大区 ${areaId} 完成,冷却 ${AREA_COOLDOWN_MS / 1000}s 后继续下一大区...`)
-      await sleep(AREA_COOLDOWN_MS)
+    if (idx < config.targetAreas.length - 1) {
+      console.log(
+        `大区 ${areaId} 完成,冷却 ${config.areaCooldownMs / 1000}s 后继续下一大区...`,
+      )
+      await sleep(config.areaCooldownMs)
     }
   }
 }
 
-main().catch((error) => {
-  console.error('国服战力抓取任务异常退出:', error.message || error)
-  process.exit(1)
-})
+if (require.main === module) {
+  main().catch((error) => {
+    console.error('国服战力抓取任务异常退出:', error.message || error)
+    process.exit(1)
+  })
+}
+
+module.exports = {
+  loadConfig,
+  loadExistingAreaSummary,
+  sortSummaryRecords,
+  buildHeroSummaryRecord,
+  syncArea,
+}

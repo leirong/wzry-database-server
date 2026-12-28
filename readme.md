@@ -16,8 +16,8 @@
 - [查询召唤师技能](https://leirong.github.io/wzry-database-server/data/summoners.json)
 - [查询赛季列表](https://leirong.github.io/wzry-database-server/data/leagues.json)
 - 查询英雄数据排行:`https://leirong.github.io/wzry-database-server/data/hero-data/{league_id}.json`(如 [20240001](https://leirong.github.io/wzry-database-server/data/hero-data/20240001.json))
-- 查询国服战力汇总:`https://leirong.github.io/wzry-database-server/data/hero-power/{area_id}.json`(`1`=QQ安卓、`2`=QQ iOS、`3`=微信安卓、`4`=微信 iOS)
-- 查询单英雄国服前 100 明细:`https://leirong.github.io/wzry-database-server/data/hero-power/{area_id}/{hero_id}.json`
+- 查询国服战力汇总:`https://leirong.github.io/wzry-database-server/data/hero-power/{area_id}.json`(`1`=QQ安卓、`2`=QQ iOS、`3`=微信安卓、`4`=微信 iOS,`top1_player` 透传营地 `/honor/ranklist` 原始玩家字段)
+- 查询单英雄国服前 100 明细:`https://leirong.github.io/wzry-database-server/data/hero-power/{area_id}/{hero_id}.json`(`data` 透传营地 `/honor/ranklist` 原始 `data` 对象,榜单数组位于 `data.list`)
 
 所有响应保持 `{ "code": 0, "data": ... }` 结构。
 
@@ -49,3 +49,30 @@
 ## 启用 GitHub Pages
 
 Settings → Pages → Source 选 `GitHub Actions`,由 `.github/workflows/deploy-pages.yml` 自动发布 `data/` 静态目录(`update-data.yml` 和 `update-hero-power.yml` 推送新数据后也会自动触发部署)。
+
+## 目录结构
+
+```text
+├── server.js                  # Express 本地调试服务入口
+├── src/
+│   ├── constants.js           # 目录路径、大区枚举与默认常量
+│   ├── utils/
+│   │   ├── common.js          # 通用响应包装与 sleep 工具
+│   │   └── file.js            # JSON 读写工具
+│   └── services/
+│       ├── upstream.js        # 腾讯上游基础数据接口与数据转换
+│       └── kohcamp.js         # 王者营地荣耀榜客户端(Token 刷新与限流重试)
+├── scripts/
+│   ├── fetch-data.js          # 基础数据抓取脚本
+│   └── fetch-hero-power.js    # 国服战力榜单抓取脚本
+├── test/                      # Node 原生单元测试(node --test)
+└── data/                      # 自动抓取生成的静态 JSON 数据
+```
+
+## 常用命令
+
+- `yarn start`: 启动本地开发服务(nodemon 热重载)
+- `yarn serve`: 直接启动服务(`node server.js`)
+- `yarn fetch:data`: 手动抓取基础静态数据与各赛季英雄数据
+- `yarn fetch:hero-power`: 手动抓取国服战力数据(需配置营地环境变量)
+- `yarn test`: 运行单元测试

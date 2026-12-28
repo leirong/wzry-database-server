@@ -9,6 +9,10 @@ on:
     branches: [main]
     paths:
       - 'scripts/fetch-data.js'
+      - 'src/constants.js'
+      - 'src/services/upstream.js'
+      - 'src/utils/common.js'
+      - 'src/utils/file.js'
       - '.github/workflows/update-data.yml'
 
 # 与 update-hero-power.yml 共享串行锁,避免同时推送 main 冲突
