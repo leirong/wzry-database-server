@@ -2,7 +2,7 @@
   "code": 0,
   "data": [
     {
-      "status": 0,
+      "status": 1,
       "league_type_name": "kpl",
       "league_id": "20260005",
       "start_time": "2026-12-30 00:00:00",
