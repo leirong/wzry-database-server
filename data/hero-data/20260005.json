@@ -1,4 +1,1005 @@
 {
   "code": 0,
-  "data": []
+  "data": [
+    {
+      "hero_info": {
+        "hero_id": 548,
+        "hero_name": "戈娅",
+        "hero_icon": "https://res.edata.qq.com/sgame/static/images/hero/548.jpg"
+      },
+      "statistics_info": {
+        "battle_count": 2,
+        "victory_battle_count": 0,
+        "defeated_battle_count": 2,
+        "win_rate": 0,
+        "avg_kill_num": 2.5,
+        "avg_assist_num": 5.5,
+        "avg_death_num": 2,
+        "avg_kda": 4,
+        "avg_gold": 16317,
+        "avg_game_duration": 1337000
+      },
+      "bp_statistics_info": {
+        "ban_num": 0,
+        "ban_rate": 0,
+        "pick_num": 2,
+        "pick_rate": 0.3333
+      }
+    },
+    {
+      "hero_info": {
+        "hero_id": 196,
+        "hero_name": "百里守约",
+        "hero_icon": "https://res.edata.qq.com/sgame/static/images/hero/196.jpg"
+      },
+      "statistics_info": {
+        "battle_count": 2,
+        "victory_battle_count": 2,
+        "defeated_battle_count": 0,
+        "win_rate": 1,
+        "avg_kill_num": 6.5,
+        "avg_assist_num": 4,
+        "avg_death_num": 1,
+        "avg_kda": 10.5,
+        "avg_gold": 18034.5,
+        "avg_game_duration": 1337000
+      },
+      "bp_statistics_info": {
+        "ban_num": 0,
+        "ban_rate": 0,
+        "pick_num": 2,
+        "pick_rate": 0.3333
+      }
+    },
+    {
+      "hero_info": {
+        "hero_id": 518,
+        "hero_name": "马超",
+        "hero_icon": "https://res.edata.qq.com/sgame/static/images/hero/518.jpg"
+      },
+      "statistics_info": {
+        "battle_count": 2,
+        "victory_battle_count": 0,
+        "defeated_battle_count": 1,
+        "win_rate": 0,
+        "avg_kill_num": 0,
+        "avg_assist_num": 1,
+        "avg_death_num": 0.5,
+        "avg_kda": 1,
+        "avg_gold": 7319,
+        "avg_game_duration": 635980
+      },
+      "bp_statistics_info": {
+        "ban_num": 1,
+        "ban_rate": 0.1667,
+        "pick_num": 2,
+        "pick_rate": 0.3333
+      }
+    },
+    {
+      "hero_info": {
+        "hero_id": 112,
+        "hero_name": "鲁班七号",
+        "hero_icon": "https://res.edata.qq.com/sgame/static/images/hero/112.jpg"
+      },
+      "statistics_info": {
+        "battle_count": 1,
+        "victory_battle_count": 1,
+        "defeated_battle_count": 0,
+        "win_rate": 1,
+        "avg_kill_num": 5,
+        "avg_assist_num": 3,
+        "avg_death_num": 1,
+        "avg_kda": 8,
+        "avg_gold": 12848,
+        "avg_game_duration": 971000
+      },
+      "bp_statistics_info": {
+        "ban_num": 0,
+        "ban_rate": 0,
+        "pick_num": 1,
+        "pick_rate": 0.1667
+      }
+    },
+    {
+      "hero_info": {
+        "hero_id": 107,
+        "hero_name": "赵云",
+        "hero_icon": "https://res.edata.qq.com/sgame/static/images/hero/107.jpg"
+      },
+      "statistics_info": {
+        "battle_count": 2,
+        "victory_battle_count": 0,
+        "defeated_battle_count": 1,
+        "win_rate": 0,
+        "avg_kill_num": 2,
+        "avg_assist_num": 1.5,
+        "avg_death_num": 2,
+        "avg_kda": 0.9,
+        "avg_gold": 9944.5,
+        "avg_game_duration": 868980
+      },
+      "bp_statistics_info": {
+        "ban_num": 2,
+        "ban_rate": 0.3333,
+        "pick_num": 2,
+        "pick_rate": 0.3333
+      }
+    },
+    {
+      "hero_info": {
+        "hero_id": 547,
+        "hero_name": "卢雅那",
+        "hero_icon": "https://res.edata.qq.com/sgame/static/images/hero/547.jpg"
+      },
+      "statistics_info": {
+        "battle_count": 1,
+        "victory_battle_count": 0,
+        "defeated_battle_count": 0,
+        "win_rate": 0,
+        "avg_kill_num": 0,
+        "avg_assist_num": 0,
+        "avg_death_num": 0,
+        "avg_kda": 0,
+        "avg_gold": 3078,
+        "avg_game_duration": 300960
+      },
+      "bp_statistics_info": {
+        "ban_num": 0,
+        "ban_rate": 0,
+        "pick_num": 1,
+        "pick_rate": 0.1667
+      }
+    },
+    {
+      "hero_info": {
+        "hero_id": 177,
+        "hero_name": "苍",
+        "hero_icon": "https://res.edata.qq.com/sgame/static/images/hero/177.jpg"
+      },
+      "statistics_info": {
+        "battle_count": 1,
+        "victory_battle_count": 1,
+        "defeated_battle_count": 0,
+        "win_rate": 1,
+        "avg_kill_num": 1,
+        "avg_assist_num": 7,
+        "avg_death_num": 0,
+        "avg_kda": 8,
+        "avg_gold": 14410,
+        "avg_game_duration": 1157000
+      },
+      "bp_statistics_info": {
+        "ban_num": 1,
+        "ban_rate": 0.1667,
+        "pick_num": 1,
+        "pick_rate": 0.1667
+      }
+    },
+    {
+      "hero_info": {
+        "hero_id": 194,
+        "hero_name": "苏烈",
+        "hero_icon": "https://res.edata.qq.com/sgame/static/images/hero/194.jpg"
+      },
+      "statistics_info": {
+        "battle_count": 1,
+        "victory_battle_count": 1,
+        "defeated_battle_count": 0,
+        "win_rate": 1,
+        "avg_kill_num": 0,
+        "avg_assist_num": 9,
+        "avg_death_num": 4,
+        "avg_kda": 2.3,
+        "avg_gold": 9339,
+        "avg_game_duration": 1237000
+      },
+      "bp_statistics_info": {
+        "ban_num": 3,
+        "ban_rate": 0.5,
+        "pick_num": 1,
+        "pick_rate": 0.1667
+      }
+    },
+    {
+      "hero_info": {
+        "hero_id": 538,
+        "hero_name": "云缨",
+        "hero_icon": "https://res.edata.qq.com/sgame/static/images/hero/538.jpg"
+      },
+      "statistics_info": {
+        "battle_count": 2,
+        "victory_battle_count": 1,
+        "defeated_battle_count": 0,
+        "win_rate": 0.5,
+        "avg_kill_num": 0,
+        "avg_assist_num": 3.5,
+        "avg_death_num": 1,
+        "avg_kda": 1.75,
+        "avg_gold": 9438,
+        "avg_game_duration": 768980
+      },
+      "bp_statistics_info": {
+        "ban_num": 0,
+        "ban_rate": 0,
+        "pick_num": 2,
+        "pick_rate": 0.3333
+      }
+    },
+    {
+      "hero_info": {
+        "hero_id": 536,
+        "hero_name": "夏洛特",
+        "hero_icon": "https://res.edata.qq.com/sgame/static/images/hero/536.jpg"
+      },
+      "statistics_info": {
+        "battle_count": 3,
+        "victory_battle_count": 1,
+        "defeated_battle_count": 1,
+        "win_rate": 0.3333,
+        "avg_kill_num": 0,
+        "avg_assist_num": 0.3333,
+        "avg_death_num": 0.6667,
+        "avg_kda": 0.3333,
+        "avg_gold": 9116,
+        "avg_game_duration": 809653.3
+      },
+      "bp_statistics_info": {
+        "ban_num": 1,
+        "ban_rate": 0.1667,
+        "pick_num": 3,
+        "pick_rate": 0.5
+      }
+    },
+    {
+      "hero_info": {
+        "hero_id": 138,
+        "hero_name": "王维",
+        "hero_icon": "https://res.edata.qq.com/sgame/static/images/hero/138.jpg"
+      },
+      "statistics_info": {
+        "battle_count": 3,
+        "victory_battle_count": 1,
+        "defeated_battle_count": 1,
+        "win_rate": 0.3333,
+        "avg_kill_num": 0.6667,
+        "avg_assist_num": 4,
+        "avg_death_num": 1,
+        "avg_kda": 2.4333,
+        "avg_gold": 9030,
+        "avg_game_duration": 950320
+      },
+      "bp_statistics_info": {
+        "ban_num": 0,
+        "ban_rate": 0,
+        "pick_num": 3,
+        "pick_rate": 0.5
+      }
+    },
+    {
+      "hero_info": {
+        "hero_id": 525,
+        "hero_name": "鲁班大师",
+        "hero_icon": "https://res.edata.qq.com/sgame/static/images/hero/525.jpg"
+      },
+      "statistics_info": {
+        "battle_count": 1,
+        "victory_battle_count": 0,
+        "defeated_battle_count": 0,
+        "win_rate": 0,
+        "avg_kill_num": 0,
+        "avg_assist_num": 0,
+        "avg_death_num": 0,
+        "avg_kda": 0,
+        "avg_gold": 1905,
+        "avg_game_duration": 300960
+      },
+      "bp_statistics_info": {
+        "ban_num": 5,
+        "ban_rate": 0.8333,
+        "pick_num": 1,
+        "pick_rate": 0.1667
+      }
+    },
+    {
+      "hero_info": {
+        "hero_id": 171,
+        "hero_name": "张飞",
+        "hero_icon": "https://res.edata.qq.com/sgame/static/images/hero/171.jpg"
+      },
+      "statistics_info": {
+        "battle_count": 1,
+        "victory_battle_count": 0,
+        "defeated_battle_count": 1,
+        "win_rate": 0,
+        "avg_kill_num": 0,
+        "avg_assist_num": 1,
+        "avg_death_num": 2,
+        "avg_kda": 0.5,
+        "avg_gold": 9096,
+        "avg_game_duration": 1157000
+      },
+      "bp_statistics_info": {
+        "ban_num": 1,
+        "ban_rate": 0.1667,
+        "pick_num": 1,
+        "pick_rate": 0.1667
+      }
+    },
+    {
+      "hero_info": {
+        "hero_id": 135,
+        "hero_name": "项羽",
+        "hero_icon": "https://res.edata.qq.com/sgame/static/images/hero/135.jpg"
+      },
+      "statistics_info": {
+        "battle_count": 1,
+        "victory_battle_count": 1,
+        "defeated_battle_count": 0,
+        "win_rate": 1,
+        "avg_kill_num": 1,
+        "avg_assist_num": 13,
+        "avg_death_num": 2,
+        "avg_kda": 7,
+        "avg_gold": 14452,
+        "avg_game_duration": 1437000
+      },
+      "bp_statistics_info": {
+        "ban_num": 1,
+        "ban_rate": 0.1667,
+        "pick_num": 1,
+        "pick_rate": 0.1667
+      }
+    },
+    {
+      "hero_info": {
+        "hero_id": 193,
+        "hero_name": "铠",
+        "hero_icon": "https://res.edata.qq.com/sgame/static/images/hero/193.jpg"
+      },
+      "statistics_info": {
+        "battle_count": 2,
+        "victory_battle_count": 1,
+        "defeated_battle_count": 1,
+        "win_rate": 0.5,
+        "avg_kill_num": 2.5,
+        "avg_assist_num": 6.5,
+        "avg_death_num": 1.5,
+        "avg_kda": 6.5,
+        "avg_gold": 10769.5,
+        "avg_game_duration": 1104000
+      },
+      "bp_statistics_info": {
+        "ban_num": 0,
+        "ban_rate": 0,
+        "pick_num": 2,
+        "pick_rate": 0.3333
+      }
+    },
+    {
+      "hero_info": {
+        "hero_id": 503,
+        "hero_name": "狂铁",
+        "hero_icon": "https://res.edata.qq.com/sgame/static/images/hero/503.jpg"
+      },
+      "statistics_info": {
+        "battle_count": 1,
+        "victory_battle_count": 1,
+        "defeated_battle_count": 0,
+        "win_rate": 1,
+        "avg_kill_num": 0,
+        "avg_assist_num": 8,
+        "avg_death_num": 3,
+        "avg_kda": 2.7,
+        "avg_gold": 10424,
+        "avg_game_duration": 1237000
+      },
+      "bp_statistics_info": {
+        "ban_num": 0,
+        "ban_rate": 0,
+        "pick_num": 1,
+        "pick_rate": 0.1667
+      }
+    },
+    {
+      "hero_info": {
+        "hero_id": 175,
+        "hero_name": "钟馗",
+        "hero_icon": "https://res.edata.qq.com/sgame/static/images/hero/175.jpg"
+      },
+      "statistics_info": {
+        "battle_count": 1,
+        "victory_battle_count": 0,
+        "defeated_battle_count": 1,
+        "win_rate": 0,
+        "avg_kill_num": 0,
+        "avg_assist_num": 3,
+        "avg_death_num": 4,
+        "avg_kda": 0.8,
+        "avg_gold": 6968,
+        "avg_game_duration": 971000
+      },
+      "bp_statistics_info": {
+        "ban_num": 3,
+        "ban_rate": 0.5,
+        "pick_num": 1,
+        "pick_rate": 0.1667
+      }
+    },
+    {
+      "hero_info": {
+        "hero_id": 585,
+        "hero_name": "元流之子(辅助)",
+        "hero_icon": "https://res.edata.qq.com/sgame/static/images/hero/585.jpg"
+      },
+      "statistics_info": {
+        "battle_count": 1,
+        "victory_battle_count": 0,
+        "defeated_battle_count": 0,
+        "win_rate": 0,
+        "avg_kill_num": 0,
+        "avg_assist_num": 0,
+        "avg_death_num": 0,
+        "avg_kda": 0,
+        "avg_gold": 2021,
+        "avg_game_duration": 300960
+      },
+      "bp_statistics_info": {
+        "ban_num": 0,
+        "ban_rate": 0,
+        "pick_num": 1,
+        "pick_rate": 0.1667
+      }
+    },
+    {
+      "hero_info": {
+        "hero_id": 550,
+        "hero_name": "空空儿",
+        "hero_icon": "https://res.edata.qq.com/sgame/static/images/hero/550.jpg"
+      },
+      "statistics_info": {
+        "battle_count": 1,
+        "victory_battle_count": 1,
+        "defeated_battle_count": 0,
+        "win_rate": 1,
+        "avg_kill_num": 2,
+        "avg_assist_num": 14,
+        "avg_death_num": 2,
+        "avg_kda": 8,
+        "avg_gold": 12292,
+        "avg_game_duration": 1437000
+      },
+      "bp_statistics_info": {
+        "ban_num": 0,
+        "ban_rate": 0,
+        "pick_num": 1,
+        "pick_rate": 0.1667
+      }
+    },
+    {
+      "hero_info": {
+        "hero_id": 521,
+        "hero_name": "海月",
+        "hero_icon": "https://res.edata.qq.com/sgame/static/images/hero/521.jpg"
+      },
+      "statistics_info": {
+        "battle_count": 1,
+        "victory_battle_count": 0,
+        "defeated_battle_count": 1,
+        "win_rate": 0,
+        "avg_kill_num": 2,
+        "avg_assist_num": 8,
+        "avg_death_num": 2,
+        "avg_kda": 5,
+        "avg_gold": 11308,
+        "avg_game_duration": 1237000
+      },
+      "bp_statistics_info": {
+        "ban_num": 3,
+        "ban_rate": 0.5,
+        "pick_num": 1,
+        "pick_rate": 0.1667
+      }
+    },
+    {
+      "hero_info": {
+        "hero_id": 128,
+        "hero_name": "曹操",
+        "hero_icon": "https://res.edata.qq.com/sgame/static/images/hero/128.jpg"
+      },
+      "statistics_info": {
+        "battle_count": 2,
+        "victory_battle_count": 1,
+        "defeated_battle_count": 1,
+        "win_rate": 0.5,
+        "avg_kill_num": 2.5,
+        "avg_assist_num": 3,
+        "avg_death_num": 1,
+        "avg_kda": 5.5,
+        "avg_gold": 13647,
+        "avg_game_duration": 1197000
+      },
+      "bp_statistics_info": {
+        "ban_num": 0,
+        "ban_rate": 0,
+        "pick_num": 2,
+        "pick_rate": 0.3333
+      }
+    },
+    {
+      "hero_info": {
+        "hero_id": 136,
+        "hero_name": "武则天",
+        "hero_icon": "https://res.edata.qq.com/sgame/static/images/hero/136.jpg"
+      },
+      "statistics_info": {
+        "battle_count": 2,
+        "victory_battle_count": 2,
+        "defeated_battle_count": 0,
+        "win_rate": 1,
+        "avg_kill_num": 2,
+        "avg_assist_num": 8.5,
+        "avg_death_num": 3,
+        "avg_kda": 3.9,
+        "avg_gold": 11419.5,
+        "avg_game_duration": 1337000
+      },
+      "bp_statistics_info": {
+        "ban_num": 0,
+        "ban_rate": 0,
+        "pick_num": 2,
+        "pick_rate": 0.3333
+      }
+    },
+    {
+      "hero_info": {
+        "hero_id": 577,
+        "hero_name": "少司缘",
+        "hero_icon": "https://res.edata.qq.com/sgame/static/images/hero/577.jpg"
+      },
+      "statistics_info": {
+        "battle_count": 1,
+        "victory_battle_count": 0,
+        "defeated_battle_count": 1,
+        "win_rate": 0,
+        "avg_kill_num": 0,
+        "avg_assist_num": 1,
+        "avg_death_num": 1,
+        "avg_kda": 1,
+        "avg_gold": 9847,
+        "avg_game_duration": 1113000
+      },
+      "bp_statistics_info": {
+        "ban_num": 2,
+        "ban_rate": 0.3333,
+        "pick_num": 1,
+        "pick_rate": 0.1667
+      }
+    },
+    {
+      "hero_info": {
+        "hero_id": 180,
+        "hero_name": "哪吒",
+        "hero_icon": "https://res.edata.qq.com/sgame/static/images/hero/180.jpg"
+      },
+      "statistics_info": {
+        "battle_count": 1,
+        "victory_battle_count": 0,
+        "defeated_battle_count": 1,
+        "win_rate": 0,
+        "avg_kill_num": 2,
+        "avg_assist_num": 2,
+        "avg_death_num": 2,
+        "avg_kda": 2,
+        "avg_gold": 10494,
+        "avg_game_duration": 971000
+      },
+      "bp_statistics_info": {
+        "ban_num": 0,
+        "ban_rate": 0,
+        "pick_num": 1,
+        "pick_rate": 0.1667
+      }
+    },
+    {
+      "hero_info": {
+        "hero_id": 519,
+        "hero_name": "敖隐",
+        "hero_icon": "https://res.edata.qq.com/sgame/static/images/hero/519.jpg"
+      },
+      "statistics_info": {
+        "battle_count": 2,
+        "victory_battle_count": 1,
+        "defeated_battle_count": 0,
+        "win_rate": 0.5,
+        "avg_kill_num": 1,
+        "avg_assist_num": 1,
+        "avg_death_num": 0,
+        "avg_kda": 2,
+        "avg_gold": 9400,
+        "avg_game_duration": 706980
+      },
+      "bp_statistics_info": {
+        "ban_num": 0,
+        "ban_rate": 0,
+        "pick_num": 2,
+        "pick_rate": 0.3333
+      }
+    },
+    {
+      "hero_info": {
+        "hero_id": 517,
+        "hero_name": "大司命",
+        "hero_icon": "https://res.edata.qq.com/sgame/static/images/hero/517.jpg"
+      },
+      "statistics_info": {
+        "battle_count": 2,
+        "victory_battle_count": 0,
+        "defeated_battle_count": 2,
+        "win_rate": 0,
+        "avg_kill_num": 0,
+        "avg_assist_num": 1,
+        "avg_death_num": 2.5,
+        "avg_kda": 0.4,
+        "avg_gold": 11443,
+        "avg_game_duration": 1135000
+      },
+      "bp_statistics_info": {
+        "ban_num": 0,
+        "ban_rate": 0,
+        "pick_num": 2,
+        "pick_rate": 0.3333
+      }
+    },
+    {
+      "hero_info": {
+        "hero_id": 142,
+        "hero_name": "安琪拉",
+        "hero_icon": "https://res.edata.qq.com/sgame/static/images/hero/142.jpg"
+      },
+      "statistics_info": {
+        "battle_count": 1,
+        "victory_battle_count": 0,
+        "defeated_battle_count": 1,
+        "win_rate": 0,
+        "avg_kill_num": 0,
+        "avg_assist_num": 0,
+        "avg_death_num": 2,
+        "avg_kda": 0,
+        "avg_gold": 10158,
+        "avg_game_duration": 1157000
+      },
+      "bp_statistics_info": {
+        "ban_num": 2,
+        "ban_rate": 0.3333,
+        "pick_num": 1,
+        "pick_rate": 0.1667
+      }
+    },
+    {
+      "hero_info": {
+        "hero_id": 502,
+        "hero_name": "裴擒虎",
+        "hero_icon": "https://res.edata.qq.com/sgame/static/images/hero/502.jpg"
+      },
+      "statistics_info": {
+        "battle_count": 1,
+        "victory_battle_count": 1,
+        "defeated_battle_count": 0,
+        "win_rate": 1,
+        "avg_kill_num": 7,
+        "avg_assist_num": 6,
+        "avg_death_num": 2,
+        "avg_kda": 6.5,
+        "avg_gold": 19608,
+        "avg_game_duration": 1437000
+      },
+      "bp_statistics_info": {
+        "ban_num": 3,
+        "ban_rate": 0.5,
+        "pick_num": 1,
+        "pick_rate": 0.1667
+      }
+    },
+    {
+      "hero_info": {
+        "hero_id": 106,
+        "hero_name": "小乔",
+        "hero_icon": "https://res.edata.qq.com/sgame/static/images/hero/106.jpg"
+      },
+      "statistics_info": {
+        "battle_count": 2,
+        "victory_battle_count": 0,
+        "defeated_battle_count": 1,
+        "win_rate": 0,
+        "avg_kill_num": 0,
+        "avg_assist_num": 2,
+        "avg_death_num": 0.5,
+        "avg_kda": 2,
+        "avg_gold": 5244.5,
+        "avg_game_duration": 635980
+      },
+      "bp_statistics_info": {
+        "ban_num": 1,
+        "ban_rate": 0.1667,
+        "pick_num": 2,
+        "pick_rate": 0.3333
+      }
+    },
+    {
+      "hero_info": {
+        "hero_id": 537,
+        "hero_name": "司空震",
+        "hero_icon": "https://res.edata.qq.com/sgame/static/images/hero/537.jpg"
+      },
+      "statistics_info": {
+        "battle_count": 2,
+        "victory_battle_count": 1,
+        "defeated_battle_count": 1,
+        "win_rate": 0.5,
+        "avg_kill_num": 2.5,
+        "avg_assist_num": 2.5,
+        "avg_death_num": 2.5,
+        "avg_kda": 2,
+        "avg_gold": 14527.5,
+        "avg_game_duration": 1275000
+      },
+      "bp_statistics_info": {
+        "ban_num": 0,
+        "ban_rate": 0,
+        "pick_num": 2,
+        "pick_rate": 0.3333
+      }
+    },
+    {
+      "hero_info": {
+        "hero_id": 140,
+        "hero_name": "关羽",
+        "hero_icon": "https://res.edata.qq.com/sgame/static/images/hero/140.jpg"
+      },
+      "statistics_info": {
+        "battle_count": 1,
+        "victory_battle_count": 0,
+        "defeated_battle_count": 1,
+        "win_rate": 0,
+        "avg_kill_num": 2,
+        "avg_assist_num": 0,
+        "avg_death_num": 1,
+        "avg_kda": 2,
+        "avg_gold": 10291,
+        "avg_game_duration": 1113000
+      },
+      "bp_statistics_info": {
+        "ban_num": 2,
+        "ban_rate": 0.3333,
+        "pick_num": 1,
+        "pick_rate": 0.1667
+      }
+    },
+    {
+      "hero_info": {
+        "hero_id": 545,
+        "hero_name": "莱西奥",
+        "hero_icon": "https://res.edata.qq.com/sgame/static/images/hero/545.jpg"
+      },
+      "statistics_info": {
+        "battle_count": 2,
+        "victory_battle_count": 0,
+        "defeated_battle_count": 2,
+        "win_rate": 0,
+        "avg_kill_num": 0.5,
+        "avg_assist_num": 0,
+        "avg_death_num": 0.5,
+        "avg_kda": 0.5,
+        "avg_gold": 14278.5,
+        "avg_game_duration": 1135000
+      },
+      "bp_statistics_info": {
+        "ban_num": 0,
+        "ban_rate": 0,
+        "pick_num": 2,
+        "pick_rate": 0.3333
+      }
+    },
+    {
+      "hero_info": {
+        "hero_id": 108,
+        "hero_name": "墨子",
+        "hero_icon": "https://res.edata.qq.com/sgame/static/images/hero/108.jpg"
+      },
+      "statistics_info": {
+        "battle_count": 2,
+        "victory_battle_count": 1,
+        "defeated_battle_count": 1,
+        "win_rate": 0.5,
+        "avg_kill_num": 0,
+        "avg_assist_num": 7,
+        "avg_death_num": 2,
+        "avg_kda": 3.25,
+        "avg_gold": 10263,
+        "avg_game_duration": 1275000
+      },
+      "bp_statistics_info": {
+        "ban_num": 0,
+        "ban_rate": 0,
+        "pick_num": 2,
+        "pick_rate": 0.3333
+      }
+    },
+    {
+      "hero_info": {
+        "hero_id": 110,
+        "hero_name": "嬴政",
+        "hero_icon": "https://res.edata.qq.com/sgame/static/images/hero/110.jpg"
+      },
+      "statistics_info": {
+        "battle_count": 1,
+        "victory_battle_count": 1,
+        "defeated_battle_count": 0,
+        "win_rate": 1,
+        "avg_kill_num": 2,
+        "avg_assist_num": 7,
+        "avg_death_num": 0,
+        "avg_kda": 9,
+        "avg_gold": 11770,
+        "avg_game_duration": 1157000
+      },
+      "bp_statistics_info": {
+        "ban_num": 0,
+        "ban_rate": 0,
+        "pick_num": 1,
+        "pick_rate": 0.1667
+      }
+    },
+    {
+      "hero_info": {
+        "hero_id": 186,
+        "hero_name": "太乙真人",
+        "hero_icon": "https://res.edata.qq.com/sgame/static/images/hero/186.jpg"
+      },
+      "statistics_info": {
+        "battle_count": 2,
+        "victory_battle_count": 1,
+        "defeated_battle_count": 1,
+        "win_rate": 0.5,
+        "avg_kill_num": 0,
+        "avg_assist_num": 8.5,
+        "avg_death_num": 2,
+        "avg_kda": 5.15,
+        "avg_gold": 9683,
+        "avg_game_duration": 1197000
+      },
+      "bp_statistics_info": {
+        "ban_num": 0,
+        "ban_rate": 0,
+        "pick_num": 2,
+        "pick_rate": 0.3333
+      }
+    },
+    {
+      "hero_info": {
+        "hero_id": 509,
+        "hero_name": "盾山",
+        "hero_icon": "https://res.edata.qq.com/sgame/static/images/hero/509.jpg"
+      },
+      "statistics_info": {
+        "battle_count": 1,
+        "victory_battle_count": 1,
+        "defeated_battle_count": 0,
+        "win_rate": 1,
+        "avg_kill_num": 1,
+        "avg_assist_num": 6,
+        "avg_death_num": 1,
+        "avg_kda": 7,
+        "avg_gold": 8522,
+        "avg_game_duration": 971000
+      },
+      "bp_statistics_info": {
+        "ban_num": 4,
+        "ban_rate": 0.6667,
+        "pick_num": 1,
+        "pick_rate": 0.1667
+      }
+    },
+    {
+      "hero_info": {
+        "hero_id": 584,
+        "hero_name": "元流之子(射手)",
+        "hero_icon": "https://res.edata.qq.com/sgame/static/images/hero/584.jpg"
+      },
+      "statistics_info": {
+        "battle_count": 1,
+        "victory_battle_count": 0,
+        "defeated_battle_count": 1,
+        "win_rate": 0,
+        "avg_kill_num": 2,
+        "avg_assist_num": 1,
+        "avg_death_num": 1,
+        "avg_kda": 3,
+        "avg_gold": 11490,
+        "avg_game_duration": 971000
+      },
+      "bp_statistics_info": {
+        "ban_num": 0,
+        "ban_rate": 0,
+        "pick_num": 1,
+        "pick_rate": 0.1667
+      }
+    },
+    {
+      "hero_info": {
+        "hero_id": 540,
+        "hero_name": "金蝉",
+        "hero_icon": "https://res.edata.qq.com/sgame/static/images/hero/540.jpg"
+      },
+      "statistics_info": {
+        "battle_count": 1,
+        "victory_battle_count": 1,
+        "defeated_battle_count": 0,
+        "win_rate": 1,
+        "avg_kill_num": 2,
+        "avg_assist_num": 6,
+        "avg_death_num": 0,
+        "avg_kda": 8,
+        "avg_gold": 8571,
+        "avg_game_duration": 971000
+      },
+      "bp_statistics_info": {
+        "ban_num": 0,
+        "ban_rate": 0,
+        "pick_num": 1,
+        "pick_rate": 0.1667
+      }
+    },
+    {
+      "hero_info": {
+        "hero_id": 126,
+        "hero_name": "夏侯惇",
+        "hero_icon": "https://res.edata.qq.com/sgame/static/images/hero/126.jpg"
+      },
+      "statistics_info": {
+        "battle_count": 2,
+        "victory_battle_count": 2,
+        "defeated_battle_count": 0,
+        "win_rate": 1,
+        "avg_kill_num": 2,
+        "avg_assist_num": 2,
+        "avg_death_num": 0,
+        "avg_kda": 4,
+        "avg_gold": 12472.5,
+        "avg_game_duration": 1135000
+      },
+      "bp_statistics_info": {
+        "ban_num": 2,
+        "ban_rate": 0.3333,
+        "pick_num": 2,
+        "pick_rate": 0.3333
+      }
+    },
+    {
+      "hero_info": {
+        "hero_id": 312,
+        "hero_name": "沈梦溪",
+        "hero_icon": "https://res.edata.qq.com/sgame/static/images/hero/312.jpg"
+      },
+      "statistics_info": {
+        "battle_count": 1,
+        "victory_battle_count": 0,
+        "defeated_battle_count": 1,
+        "win_rate": 0,
+        "avg_kill_num": 0,
+        "avg_assist_num": 1,
+        "avg_death_num": 0,
+        "avg_kda": 1,
+        "avg_gold": 9916,
+        "avg_game_duration": 1113000
+      },
+      "bp_statistics_info": {
+        "ban_num": 4,
+        "ban_rate": 0.6667,
+        "pick_num": 1,
+        "pick_rate": 0.1667
+      }
+    }
+  ]
 }
